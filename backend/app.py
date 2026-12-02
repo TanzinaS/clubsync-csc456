@@ -4,6 +4,7 @@ import logging
 import sys
 import time
 
+import sentry_sdk
 from flask import Flask, jsonify, g, request
 from flask_cors import CORS
 
@@ -13,12 +14,35 @@ from api.users import users_bp
 from services.sample_data import DataUnavailableError
 
 
+def init_sentry():
+    """Start Sentry only when SENTRY_DSN is set, so local dev and tests run without it."""
+    dsn = os.getenv("SENTRY_DSN", "").strip()
+    if not dsn:
+        return False
+
+    # Render sets RENDER and RENDER_GIT_COMMIT on its services.
+    environment = os.getenv("SENTRY_ENVIRONMENT") or (
+        "production" if os.getenv("RENDER") else "development"
+    )
+    sentry_sdk.init(
+        dsn=dsn,
+        environment=environment,
+        release=os.getenv("RENDER_GIT_COMMIT") or None,
+        # Every trace in development, 10% in production.
+        traces_sample_rate=0.1 if environment == "production" else 1.0,
+    )
+    return True
+
+
+init_sentry()
+
+
 def create_app():
     app = Flask(__name__)
 
     # Issue #85: Allow configured frontend origins.
     # Support both localhost addresses during local development.
-    default_origins = "http://127.0.0.1:5173,http://localhost:5173"
+    default_origins = "http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:4173,http://localhost:4173"
 
     frontend_origins = [
         origin.strip().rstrip("/")

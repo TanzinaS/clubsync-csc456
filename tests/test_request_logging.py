@@ -12,6 +12,7 @@ sys.path.insert(
 )
 
 from app import create_app
+from flask import g
 from services.sample_data import DataUnavailableError
 
 
@@ -82,6 +83,19 @@ class TestRequestLogging(unittest.TestCase):
         logs = self.log_output.getvalue()
 
         self.assertIn("duration_ms=125.00", logs)
+
+    def test_request_timing_fallback(self):
+        @self.app.before_request
+        def remove_timer():
+            g.pop("request_start_time", None)
+
+        response = self.client.get("/api/health")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(
+            "duration_ms=0.00",
+            self.log_output.getvalue()
+        )
 
     def test_500_error_logs_traceback_and_returns_json(self):
         @self.app.get("/api/test-logging-error")

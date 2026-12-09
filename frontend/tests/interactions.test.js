@@ -89,6 +89,23 @@ describe('Event details dialog (#70)', () => {
     expect(details.querySelector('[data-download="3"]')).not.toBeNull();
   });
 
+  it('stays open when clicking inside the dialog', () => {
+    const details = openEvent();
+
+    details.getBoundingClientRect = vi.fn(() => ({
+      left: 100, right: 400, top: 100, bottom: 400
+    }));
+
+    details.dispatchEvent(new MouseEvent('click', {
+      bubbles: true,
+      clientX: 200,
+      clientY: 200
+    }));
+
+    expect(details.open).toBe(true);
+  });
+
+
   it('closes when the close button is clicked', () => {
     const details = openEvent();
     details.querySelector('[data-close]').click();

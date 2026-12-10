@@ -2,7 +2,7 @@
 
 **Status:** Draft for team review. **Proposed items are not approved.** The V1 scope was confirmed by the PM on November 5, 2026. See V1 Scope in [API_CONTRACT.md](API_CONTRACT.md#v1-scope--confirmed-pm-decisions-november-5-2026). Where this spec differs from it, the V1 scope wins.
 
-**Based on:** `main` at `5531d16`, open PRs, and issues, as of 2026-11-05.
+**Based on:** `main` at `06e8d18`, merged PRs, and open issues, as of 2026-12-10.
 
 **Companion doc:** [API_CONTRACT.md](API_CONTRACT.md) is the draft of the data shapes and endpoints this spec refers to. Yazmyrat, the data owner, approved the format in his review of PR #63. Baking Club (club 3) keeps its existing `Culinary arts` category.
 
@@ -49,9 +49,9 @@ Items tagged `[V1]` are confirmed for V1. **The other proposals below are not ap
 | Area | On `main` today | V1, proposed, or still undecided |
 |---|---|---|
 | Authentication | None. Sign-in and sign-up forms are previews that send and save nothing. One shared demo user. | `[V1]` One shared demo user, no tokens. `[Post-V1]` Real accounts with signup, login, salted password hashes, and bearer tokens. |
-| Database storage | None. Clubs and events are in-memory records, and follows are in memory and lost on restart. | `[V1]` No database: JSON files for clubs and events, and in-memory follows that reset when the backend restarts. `[Post-V1]` Database choice is still open. `[Proposed]` Postgres with users, clubs, events, and follows tables. |
-| Deployment | None. Everything runs locally, and `app.py` starts with `debug=True`. | `[V1]` Vercel for the frontend and Render for the backend. `[Post-V1]` Managed database provider, if a database is approved. |
-| Event filtering | API: `club_id` only. Frontend: search, category, and club filters, in the browser on bundled data. | `[V1]` API keeps `club_id` only. `[Post-V1]` API `category`, `from`, and `to` filters. Not built. |
+| Database storage | Before #158: JSON files and in-memory follows. | `[V1]` SQLAlchemy with PostgreSQL for production and SQLite for local development and tests. Four tables: clubs, events, users, and follows. JSON files provide seed data. Follows persist across restarts. |
+| Deployment | Vercel frontend and Render backend deployment configuration; Gunicorn and restricted CORS (PR #126). | `[V1]` Vercel for the frontend and Render for the backend. Production database hosting and connection are tracked in #159. |
+| Event filtering | API: `club_id` only. Frontend: search, category, and club filters, in the browser using API-loaded data (PR #120). | `[V1]` API keeps `club_id` only. `[Post-V1]` API `category`, `from`, and `to` filters. Not built. |
 | Frontend CI | Running in GitHub Actions (PR #53). | V1 frontend CI and coverage checks are implemented. |
 
 ## 3. Features
@@ -77,7 +77,7 @@ Items tagged `[V1]` are confirmed for V1. **The other proposals below are not ap
 | Google Calendar integration | `[Not Started]` | `.ics` import may be enough. See section 6. |
 | RSVP | `[Not Started]` | Proposed, not confirmed |
 
-`FEATURES.md` was last updated on 2026-10-13 and is now out of date. For example, it lists the Events API as Planned.
+`FEATURES.md` and `README.md` were synchronized with V1 features in PR #145.
 
 ### Tracking notes
 
@@ -86,40 +86,37 @@ Items tagged `[V1]` are confirmed for V1. **The other proposals below are not ap
 
 ## 4. Architecture and components
 
-### On `main` today: two disconnected halves
+### Architecture with persistent database storage (#158)
 
-```text
-  FRONTEND (Vite)                         BACKEND (Flask, port 5001)
-  pages + components                      api/clubs.py     3 clubs
-        |                                 api/events.py    3 events
-        v                                 services/demo_user.py
-  services/data.js                              |
-        |  imported at build time               v
-        v                                 In-memory Python records
-  data/sample_clubs.json     (14 clubs)
-  data/sample_events.json    (12 events)
-
-  No network calls connect the two sides.
-```
-
-### Target: Phase 1 is `[V1]`, Phase 2 is `[Post-V1]`
-
-The loaders are `[On main]` in `backend/services/sample_data.py` (#55), but no endpoint uses them yet. V1 hosting is Vercel and Render, which both serve over HTTPS. The database is post-V1.
+The frontend communicates with the Flask backend through the existing JSON API. SQLAlchemy provides persistent storage without changing API paths or response formats.
 
 ```text
   Browser
     |
     v
-  FRONTEND: pages -> services/data.js -> fetch
+  FRONTEND: Vite pages -> services/data.js
     |
-    |  HTTPS + JSON, defined by docs/API_CONTRACT.md (draft)
+    | HTTPS + JSON
     v
-  BACKEND: api/ routes -> services/ business logic
+  BACKEND: Flask API routes
     |
-    +-- Phase 1: sample data loaders -> data/*.json
+    v
+  Services: sample_data.py / demo_user.py
     |
-    +-- Phase 2, post-V1, if approved: database (users, clubs, events, follows)
+    v
+  SQLAlchemy
+    |
+    v
+  DATABASE
+    PostgreSQL: production
+    SQLite: local development and tests
+    Tables: clubs, events, users, follows
+    ^
+    |
+  seed_data.py <- data/*.json
 ```
+
+JSON files provide seed data rather than live API storage. Repeated seeding preserves existing follows. Production database hosting and connection are tracked in #159. Real authentication remains Post-V1.
 
 ### Frontend components `[On main]`
 
@@ -132,35 +129,44 @@ The loaders are `[On main]` in `backend/services/sample_data.py` (#55), but no e
 | `src/pages/calendar.js` | `#/calendar` weekly calendar, day-grouped agenda on mobile |
 | `src/pages/auth.js` | `#/signin` and `#/signup` preview forms |
 | `src/components/ui.js` | Icons, tags, event cards, timeline, event detail |
-| `src/services/data.js` | Data boundary. Imports the JSON today, and is where API calls would go. |
+| `src/services/data.js` | Data boundary. Loads clubs and events through the backend API (PR #120). |
 | `src/services/directory.js` | Joins, filters, New York dates, `.ics` generation, HTML escaping |
 | `src/styles/main.css` | Design tokens and layouts |
 
 ### Backend routes `[On main]`
 
-Verified by listing the routes of the running app at `5531d16`.
+Route status reviewed against the implementation on `main` at `06e8d18`.
 
 | Route | Function | File | Notes |
 |---|---|---|---|
 | `GET /` | `home` | `app.py` | Welcome message |
 | `GET /api/health` | `health` | `app.py` | Health check |
 | `GET /api/clubs` | `get_clubs` | `api/clubs.py` | All 14 shared clubs, sorted by ID (PR #122). |
-| `POST /api/clubs/{id}/follow` | `follow_club_route` | `api/clubs.py` | Demo user, clubs 1 to 3 |
-| `POST /api/clubs/{id}/unfollow` | `unfollow_club_route` | `api/clubs.py` | Demo user, clubs 1 to 3 |
+| `POST /api/clubs/{id}/follow` | `follow_club_route` | `api/clubs.py` | Shared demo user, all 14 clubs (PR #128) |
+| `POST /api/clubs/{id}/unfollow` | `unfollow_club_route` | `api/clubs.py` | Shared demo user, all 14 clubs (PR #128) |
 | `GET /api/events` | `get_events` | `api/events.py` | All shared events, including past events, sorted by start time. Supports `?club_id=`, with `400` for a non-integer value (PR #123). |
 | `GET /api/events/{id}` | `get_event_details` | `api/events.py` | Individual events in the shared data format. JSON `404` for an unknown ID (PRs #123, #124). |
-| `GET /api/events/personalized` | `get_personalized_events` | `api/events.py` | Demo user, upcoming only |
+| `GET /api/events/personalized` | `get_personalized_events` | `api/events.py` | Shared demo user, past and upcoming events from followed clubs (PR #129) |
 
-Demo user logic is in `services/demo_user.py`. `backend/models/` and `backend/integrations/` are empty.
+Demo user logic is in `services/demo_user.py`. `backend/models/` contains the SQLAlchemy database models. `backend/integrations/` remains empty.
 
 ### Data layer
 
-| Source | Clubs | Events | Used by |
-|---|---|---|---|
-| `data/*.json` | 14 | 12, from November 16 to December 8, 2026 | Frontend |
-| Python records in `backend/api/` | 3 | 3 | Backend |
+| Source | Contents | Used by |
+|---|---|---|
+| `data/sample_clubs.json` | Club seed records | Database seeding |
+| `data/sample_events.json` | Event seed records | Database seeding |
+| PostgreSQL / SQLite | Clubs, events, users, and follows | Backend API services |
 
-The two sources disagree on more than size. Club 1 is Math Wizards in the JSON but Computer Science Club in the backend. Events use `start_time` and `end_time` in the JSON but `date` in the backend. `[V1]` The JSON shape is the single standard, with `category` values unchanged. `[Post-V1]` The draft contract also proposes changing 9 club `category` values. Club 3 (Baking club) keeps `Culinary arts`. That change has not been applied.
+The database is the live data source for the backend. JSON files provide seed records through `backend/services/seed_data.py`.
+
+Tables are created automatically during application startup. Repeated seeding inserts new records and updates existing records while preserving IDs and existing follows.
+
+PostgreSQL is selected for production, while SQLite is used for local development and isolated tests. Production database integration is tracked in #159.
+
+The existing API fields, response formats, and club category values remain unchanged.
+
+`[Post-V1]` The draft contract proposes changing 9 club category values. Club 3 (Baking club) keeps `Culinary arts`. That change has not been applied.
 
 ### Tests and coverage
 
@@ -232,18 +238,24 @@ Owners come from the README and #57. Please correct anything that has changed. I
 - [ ] Add `category`, `from`, and `to` filters, including `category=All`
 - [ ] Add `GET /api/clubs/{id}`
 
-**`[Post-V1]` Real accounts and persistence, only if approved**
+**`[V1]` Database persistence (#158)**
 
-- [ ] Set up the database, models, and migrations in `backend/models/`
-- [ ] Load clubs and events into the database from the JSON files, keeping the same IDs
-- [ ] Add a users table, `POST /api/auth/signup`, and `POST /api/auth/login`, with salted password hashes
+- [x] Implement SQLAlchemy models and automatic table creation for `clubs`, `events`, `users`, and `follows`.
+- [x] Seed clubs and events from JSON, preserving IDs and existing follows.
+- [x] Persist the shared demo user and follows across application restarts.
+- [x] Support PostgreSQL and isolated SQLite tests.
+
+**`[Post-V1]` Real accounts, only if approved**
+
+- [ ] Add `POST /api/auth/signup` and `POST /api/auth/login`, with salted password hashes.
 - [ ] Issue tokens and protect the follow, unfollow, personalized, and current-user endpoints
-- [ ] Persist follows per user in the database, replacing `DEMO_USER`
+- [ ] Associate follows with individual authenticated user accounts.
 
 **`[V1]` Ready for production on Render**
 
 - [x] Run under Gunicorn with debug disabled by default. (PR [#126](https://github.com/TanzinaS/clubsync-csc456/pull/126))
-- [ ] Load secrets and database settings from environment variables, and add `.env.example`
+- [x] Configure database storage through `DATABASE_URL` and document it in `.env.example` (#158).
+- [ ] Configure production secrets and database connection (#159).
 - [x] Restrict CORS to configured frontend origins. (PR [#126](https://github.com/TanzinaS/clubsync-csc456/pull/126))
 
 ### Data (Yazmyrat)
@@ -275,8 +287,9 @@ Owners come from the README and #57. Please correct anything that has changed. I
 - [ ] Run the team's review of the draft contract and record each decision
 - [x] Make sure Yazmyrat has confirmed the format before #27 is closed. He approved it in the PR [#63](https://github.com/TanzinaS/clubsync-csc456/pull/63) review.
 - [ ] Confirm the owners of the events and clubs work in [#57](https://github.com/TanzinaS/clubsync-csc456/issues/57) (see the tracking notes in section 3)
-- [ ] Assign owners for the single-club endpoint and error handling, and for the database and authentication if approved
-- [x] Decide on the V1 hosts: Vercel for the frontend and Render for the backend. The database provider is post-V1.
+- [ ] Assign owners for the single-club endpoint, error handling, and future authentication.
+- [x] Database implementation (#158) and production integration (#159) assigned to Sangita Shrestha.
+- [x] Decide on the V1 hosts: Vercel for the frontend and Render for the backend. Production database hosting and integration are tracked in #159.
 - [x] Make frontend CI a required merge check (#48). (PR [#53](https://github.com/TanzinaS/clubsync-csc456/pull/53))
 - [x] Update `FEATURES.md` and the README's stack and setup sections. (PR [#145](https://github.com/TanzinaS/clubsync-csc456/pull/145))
 - [ ] Add the real deadline and project board link to the docs
@@ -286,13 +299,13 @@ Owners come from the README and #57. Please correct anything that has changed. I
 
 ## 6. Key open decisions
 
-"Proposal" is a starting point for discussion, not an approved direction. The last column records the V1 outcome confirmed by the PM on November 5, 2026 (see the contract's V1 scope). Decisions without a V1 outcome are still open.
+"Proposal" is a starting point for discussion, not an approved direction. The last column records the V1 outcome confirmed by the PM on November 5, 2026 (see the contract's V1 scope), including the subsequent database decision in #158. Decisions without a V1 outcome are still open.
 
 | # | Decision | On `main` today | Proposal | Blocks | Needed by | V1 outcome |
 |---|---|---|---|---|---|---|
 | 1 | **API contract and data format (#27)** | Two different formats | Draft in `API_CONTRACT.md`. **Approved by Yazmyrat.** | **Almost everything:** #57, frontend integration, QA test updates | Now | Existing JSON fields and types, with categories unchanged. **Approved by Yazmyrat.** The post-V1 migration keeps club 3 as `Culinary arts`. |
 | 2 | **Authentication: demo or real** | Demo user, no accounts | Real accounts, after demo-user work | Users table, sign-in UI, personalized view for real users | Now | Shared demo user. Real accounts are post-V1. |
-| 3 | **Database** | None | Postgres | Models, real accounts, persistent follows | Before auth work starts | No database. Post-V1. |
+| 3 | **Database** | JSON and in-memory follows before #158 | PostgreSQL | Persistent storage and follows | Sprint 4 | Decided: PostgreSQL for production, SQLite for local development and tests (#158). Production connection tracked in #159. |
 | 4 | **Deployment platform** | None | None yet | CI deployment, production config, monitoring, and the managed database choice | Before auth work starts | Vercel and Render |
 | 5 | Token or cookie sessions | None | Bearer tokens | Auth implementation | With decision 2 | Post-V1 |
 | 6 | `.ics`: frontend only or also backend | Frontend only | Keep the frontend version, with the backend as optional | PR #56, #23 | Soon | Frontend only. Backend export is post-V1. |
@@ -305,7 +318,7 @@ Owners come from the README and #57. Please correct anything that has changed. I
 
 ## 7. Suggested sequence
 
-`[Proposed]` A suggested order, not an approved plan. Step 8 is post-V1. Steps 6 and 9 use the V1 hosting decision: Vercel and Render.
+`[Proposed]` A suggested order, not an approved plan. Step 8 includes database persistence (#158); real authentication remains post-V1. Steps 6 and 9 use the V1 hosting decision: Vercel and Render.
 
 1. **Agree on the contract.** Review `API_CONTRACT.md`, settle decisions 1 and 2, and get Yazmyrat's confirmation so #27 can close. Yazmyrat's confirmation is done.
 2. **Clear the review queue.** PRs #50, #51, #53, #54, #55, #59, #60, #61, and #62 are merged. Backend calendar export remains under review in PR #160.
@@ -314,7 +327,7 @@ Owners come from the README and #57. Please correct anything that has changed. I
 5. **Connect the frontend to the API — completed.** Frontend data loading uses the backend API (PRs #116, #120).
 6. **Deploy a first version** to Vercel and Render. An early deployment finds CORS and configuration problems while they are still small, and gives every later step a real environment to test in.
 7. **Add follows and personalization for the demo user.** Follow buttons, club pages, and the personalized view (#58).
-8. **`[Post-V1]` If approved, add the database, then real accounts.** Move data and follows into the database, then add sign-up, login, and protected endpoints, then the frontend sign-in flow.
+8. **Database persistence (#158).** Store clubs, events, the shared demo user, and follows in the database. Production database integration is tracked in #159. `[Post-V1]` Real accounts, sign-up, login, and protected endpoints remain deferred.
 9. **Finish production setup.** Restricted CORS, health checks, and error logging. `[Post-V1]` Automated deployment.
 10. **Replace sample data and run the final test.** Bring in real or refreshed data, run the complete demo test (#35), and prepare the demo (#5).
 

@@ -7,16 +7,11 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / "backend")
 )
 
-from app import create_app
-from services.demo_user import reset_demo_user
+from database_test_utils import DatabaseTestMixin
 
 
-class TestCurrentUser(unittest.TestCase):
+class TestCurrentUser(DatabaseTestMixin, unittest.TestCase):
 
-    def setUp(self):
-        self.app = create_app()
-        self.client = self.app.test_client()
-        reset_demo_user()
 
     def test_get_current_user(self):
         response = self.client.get("/api/me")

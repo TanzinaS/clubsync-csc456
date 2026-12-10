@@ -1,6 +1,6 @@
 # ClubSync API Contract
 
-**Status:** Draft for team review. The [V1 scope](#v1-scope--confirmed-pm-decisions-november-5-2026) was confirmed by the PM on November 5, 2026. Anything outside it is not approved yet.
+**Status:** Draft for team review. The [V1 scope](#v1-scope--confirmed-pm-decisions-november-5-2026) was confirmed by the PM on November 5, 2026. Database persistence was subsequently added to the scope through #158. Real authentication remains Post-V1.
 
 **Issue #27:** Yazmyrat, the data owner and [#27](https://github.com/TanzinaS/clubsync-csc456/issues/27)'s assignee, approved this format in his review of this PR, with one clarification: Baking Club (club 3) keeps its existing `Culinary arts` category (section 3.2).
 
@@ -49,9 +49,9 @@ These decisions set the scope of V1, the first working, deployed release. They a
 - Follow and unfollow keep the existing paths, `POST /api/clubs/{id}/follow` and `POST /api/clubs/{id}/unfollow`, and work with all 14 shared clubs.
 - The frontend gets the current followed clubs from the backend.
 
-**Storage**
-- JSON files for clubs and events, and in-memory follows for the demo user. No database.
-- Follows reset when the backend restarts.
+**Storage (updated by #158)**
+- SQLAlchemy database storage with PostgreSQL selected for production and SQLite for local development and testing. JSON files are the seed source, not the live data source.
+- The shared demo user's follows persist across application restarts. Repeated seeding preserves existing follows.
 
 **API errors**
 - Consistent JSON errors for invalid requests and missing resources, as in section 2, including JSON `404` and `405` responses.
@@ -77,7 +77,7 @@ These decisions set the scope of V1, the first working, deployed release. They a
 
 **Post-V1**
 - Real authentication (sections 3.5, 4.8, and 4.9).
-- Database persistence.
+- Individual user accounts and account-specific persistence.
 - Backend `category` and `from`/`to` filters.
 - `GET /api/clubs/{id}`.
 - Backend calendar export was originally deferred but is now implemented under #23.
@@ -90,7 +90,7 @@ These decisions set the scope of V1, the first working, deployed release. They a
 
 - The API serves those rows unchanged.
 - The frontend receives them unchanged, then computes any display-only values on its side (section 6).
-- A future database, if approved, stores the same fields under the same names.
+- The database implemented in #158 preserves the existing API fields and response formats.
 
 V1 needs no data change: no field is renamed, and neither file changes. `[Post-V1]` A proposed migration would change the `category` value of 9 clubs (section 3.2).
 
@@ -105,7 +105,7 @@ These are proposed for the whole API unless a row is tagged otherwise.
 | Base URL | `[On main]` Development: `http://127.0.0.1:5001`. `[V1]` The frontend reads it from `VITE_API_BASE_URL`. Production: the Render backend URL. |
 | Format | JSON, UTF-8. Request bodies need `Content-Type: application/json`. |
 | Field names | `snake_case`, matching the sample data. |
-| IDs | Positive integers. They stay stable if data moves to a database. |
+| IDs | Positive integers. They remain stable when records are seeded into the database. |
 | Timestamps | ISO 8601 with a UTC offset, such as `2026-11-16T13:00:00-05:00`. Compare them as instants, never as strings. |
 | Calendar days | `YYYY-MM-DD`, always interpreted in `America/New_York`. This matches `dayKey()` in the frontend. |
 | Lists | `[On main]` A bare JSON array. An empty result is `[]` with status `200`. No pagination for now. |
@@ -136,7 +136,7 @@ These apply to every endpoint where the case can occur. **`[V1]` This table is t
 | Non-integer `club_id` in the query | `GET /api/events?club_id=abc` | `400` | `{ "error": "Invalid club_id" }` | `[On main]` |
 | Integer ID with no matching club | `POST /api/clubs/999/follow` | `404` | `{ "error": "Club not found" }` | `[On main]` |
 | Integer ID with no matching event | `GET /api/events/999` | `404` | `{ "error": "Event not found" }` | `[On main]` |
-| Data cannot be loaded, such as a loader raising an error or an unreachable database | Any endpoint that reads clubs or events | `500` | `{ "error": "Data unavailable" }` | Not on `main`. Cannot occur yet, because data is in memory |
+| Data cannot be loaded, such as a loader raising an error or an unreachable database | Any endpoint that reads clubs or events | `500` | `{ "error": "Data unavailable" }` | Database-backed club and event loaders handle database errors in #158 |
 | Any other unexpected server failure | Any endpoint | `500` | `{ "error": "Internal server error" }` | Not on `main`. Flask's default HTML `500` today |
 | Unknown route | `GET /api/does-not-exist` | `404` | `{ "error": "Not found" }` | `[Partial]` Returns `404` with an HTML body |
 | Wrong method | `DELETE /api/clubs/1/follow` | `405` | `{ "error": "Method not allowed" }` | `[Partial]` Returns `405` with an HTML body |
@@ -536,34 +536,34 @@ The existing frontend `calendarFile()` functionality remains unchanged.
 
 ## 5. Proposed rollout: demo user first, real accounts second
 
-`[V1]` Phase 1 is V1. `[Post-V1]` Phase 2 is still a proposal, and happens only if the team approves real accounts and a database. Phase 1 builds on what `main` has now. Both phases use the same paths and response shapes, so frontend work done in Phase 1 would carry over.
+`[V1]` Phase 1 is V1. `[Post-V1]` Phase 2 is still a proposal, and happens only if the team approves real accounts. Database persistence is implemented separately in #158. Phase 1 builds on what `main` has now. Both phases use the same paths and response shapes, so frontend work done in Phase 1 would carry over.
 
-| | On `main` today | Phase 1: demo user (V1) | Phase 2: real accounts (post-V1, proposed) |
+| | Before #158 | Phase 1: demo user (V1) | Phase 2: real accounts (post-V1, proposed) |
 |---|---|---|---|
 | Who the user is | Single shared demo user | Single shared demo user | User identified by the token |
 | Auth-required endpoints | Work with no token | Work with no token | Return `401` without a valid token |
 | `/api/auth/*` | Missing | Missing | Live |
-| Where clubs and events come from | In-memory records in `backend/api/` | Sample data files | Database |
-| Where follows are stored | Memory, lost on restart and shared by all visitors | Same as today | Database |
+| Where clubs and events come from | Shared JSON files | Database seeded from JSON | Database |
+| Where follows are stored | Memory, lost on restart and shared by all visitors | Persistent database storage for the shared demo user | Database with individual user accounts |
 
 **Frontend change needed to move from Phase 1 to Phase 2:** add the sign-in flow and send the token on auth-required requests.
 
 ### Shared data loaders (#55)
 
-`[On main]` **PR #55 is merged.** `load_sample_clubs()` and `load_sample_events()` are in `backend/services/sample_data.py`, with tests in `tests/backend/test_sample_data.py`. No endpoint uses them yet.
+`[On main]` **PR #55 is merged.** `load_sample_clubs()` and `load_sample_events()` are in `backend/services/sample_data.py`, with tests in `tests/backend/test_sample_data.py`. Issue #158 retains these loader interfaces but reads records from the database instead of JSON files.
 
 `[V1]` The loaders become the single source of club and event data. The expected use is:
 
-1. Endpoints call `load_sample_clubs()` and `load_sample_events()` instead of reading the in-memory `CLUBS` and `EVENTS` lists.
+1. Endpoints call `load_sample_clubs()` and `load_sample_events()` to retrieve database-backed club and event records.
 2. Endpoints apply filters and sorting, then return the rows without changing their fields.
 3. If a loader raises an error, the endpoint returns `500` with `{ "error": "Data unavailable" }` (section 2).
 
-Still undecided:
+Database storage update (#158):
 
-- Whether to cache data or read the files on each request. The loaders read the files on each call.
-- How they are replaced if a database is approved.
+- The loaders query the database instead of reading JSON files on each request.
+- JSON files are used to seed the database. Repeated seeding updates existing records, inserts new records, and preserves follows.
 
-The contract only fixes the response shapes, so any of these choices can satisfy it.
+The database implementation preserves existing API paths, response fields, and response formats. No frontend changes are required.
 
 ## 6. What stays on the frontend
 
@@ -594,7 +594,7 @@ These are the choices this draft proposes where the repo does not settle the que
 
 ## 8. Gap checklist: contract vs. what the backend serves today
 
-Checked by running the app on `main` at `5531d16`. A checked item is on `main`. An unchecked item is not on `main` yet. Items tagged `[Post-V1]` are not required for V1. Other unchecked items are V1 work. Owners follow the checklist in #57 where it assigns them; the others are suggestions.
+Checked by running the app on `main` at `5531d16`. Checked items reflect the original main-branch snapshot, except for database items updated by #158. Unchecked items reflect the original snapshot and may require a separate status update. Items tagged `[Post-V1]` are not required for V1. Other unchecked items are V1 work. Owners follow the checklist in #57 where it assigns them; the others are suggestions.
 
 ### Data
 
@@ -627,8 +627,8 @@ Checked by running the app on `main` at `5531d16`. A checked item is on `main`. 
 
 - [ ] Add the current-user endpoint, `GET /api/me`, returning `id`, `name`, and `followed_clubs`. Missing today. *sarindashrestha7-max*
 - [ ] `[Post-V1]` Add `email` to the user response. *Owner needed*
-- [ ] `[Post-V1]` If approved, choose and connect a database, with `users`, `clubs`, `events`, and `follows` tables. Today there is none. *Owner needed*
-- [ ] `[Post-V1]` If approved, persist follows per user. Today they live in `DEMO_USER`, in memory, shared by everyone, and lost on restart. *Owner needed*
+- [x] `[V1]` Use SQLAlchemy database storage with `clubs`, `events`, `users`, and `follows` tables. PostgreSQL is the selected database; SQLite is the default for local development and isolated tests. Production hosting is tracked in #159.
+- [x] `[V1]` Persist the shared demo user's follows in the database. Follows survive application restarts and duplicate follows are prevented. Real individual user accounts remain Post-V1.
 
 ### Authentication
 

@@ -12,6 +12,12 @@ from api.clubs import clubs_bp
 from api.events import events_bp
 from api.users import users_bp
 from services.sample_data import DataUnavailableError
+from database import (
+    build_engine,
+    initialize_database,
+    create_session_factory,
+)
+from services.seed_data import seed_database
 
 
 def init_sentry():
@@ -37,8 +43,16 @@ def init_sentry():
 init_sentry()
 
 
-def create_app():
+def create_app(database_url=None):
     app = Flask(__name__)
+
+    engine = build_engine(database_url)
+    initialize_database(engine)
+    session_factory = create_session_factory(engine)
+    seed_database(session_factory)
+
+    app.extensions["db_engine"] = engine
+    app.extensions["db_session_factory"] = session_factory
 
     # Issue #85: Allow configured frontend origins.
     # Support both localhost addresses during local development.

@@ -7,15 +7,11 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / "backend")
 )
 
-from app import create_app
+from database_test_utils import DatabaseTestMixin
 
 
-class TestClubEndpoints(unittest.TestCase):
+class TestClubEndpoints(DatabaseTestMixin, unittest.TestCase):
 
-    def setUp(self):
-        self.app = create_app()
-        self.app.config["TESTING"] = True
-        self.client = self.app.test_client()
 
     def test_club_fields_and_unique_ids(self):
         response = self.client.get("/api/clubs")

@@ -46,7 +46,7 @@ The backend team collaborates on API/server logic, database management, authenti
 |---|---|
 | Frontend | HTML, CSS, and JavaScript modules, built with Vite |
 | Backend framework | Python / Flask, with Flask-Cors |
-| Database | Not connected; API currently uses in-memory sample data |
+| Database | SQLAlchemy, PostgreSQL for production, SQLite for local development and testing |
 | Deployment platform | Vercel (frontend) and Render (Flask backend) |
 
 **Live V1 demo:** [ClubSync on Vercel](https://clubsync-csc456.vercel.app)
@@ -57,7 +57,7 @@ The backend team collaborates on API/server logic, database management, authenti
 
 ### Run the backend API
 
-The Flask API currently has its own in-memory sample data. No database or credentials are required.
+The Flask API uses persistent database storage. SQLite is the default for local development. Set DATABASE_URL to use PostgreSQL.
 
 #### 1. Create a virtual environment and install dependencies
 
@@ -106,6 +106,15 @@ python -m flask --app backend/app.py run --debug --port 5002
 
 Then use `http://127.0.0.1:5002` for the URLs above.
 
+#### Database setup and seeding
+
+- Tables are automatically created on backend startup.
+- The default SQLite database is `backend/clubsync.db`.
+- Set `DATABASE_URL` to connect to PostgreSQL.
+- Restart the backend after updating the seed JSON files.
+- Repeated seeding inserts or updates records by ID without duplicating records or deleting follows.
+- To reset local SQLite storage, stop the backend and delete `backend/clubsync.db`, then restart. This deletes local saved follows. Never reset production this way.
+
 #### 3. Run the backend tests
 
 From the repository root, with the virtual environment activated:
@@ -114,7 +123,7 @@ From the repository root, with the virtual environment activated:
 python -m unittest discover -s tests -v
 ```
 
-The tests use Flask's test client, so the server does not need to be running.
+Automated tests use isolated SQLite databases. No external database server is required.
 
 
 ### Run the web app
@@ -129,7 +138,7 @@ npm run dev
 
 Open **http://127.0.0.1:5173** (or the local URL printed in your terminal). Stop the server with **Ctrl+C**.
 
-The frontend fetches club and event data from the Flask backend API. Start the backend on port 5001 before running the frontend. By default, the frontend connects to `http://127.0.0.1:5001`. No database or API keys are required for local development. The `VITE_API_BASE_URL` environment variable can be used to configure a different backend URL; see `frontend/.env.example`. Search, category/club filters, club discovery, event details, calendar navigation, and `.ics` downloads are available. Sign-in and sign-up screens are UI previews; real authentication is not implemented, and credentials are not saved or transmitted.
+The frontend fetches club and event data from the Flask backend API. Start the backend on port 5001 before running the frontend. By default, the frontend connects to `http://127.0.0.1:5001`. No external database server or API keys are required for local development. The `VITE_API_BASE_URL` environment variable can be used to configure a different backend URL; see `frontend/.env.example`. Search, category/club filters, club discovery, event details, calendar navigation, and `.ics` downloads are available. Sign-in and sign-up screens are UI previews; real authentication is not implemented, and credentials are not saved or transmitted.
 
 The sample schedule runs from November 16 to December 8, 2026. The calendar initially shows November 16–22 with a labeled preview clock. **Today** switches to the real current week in New York time; **Back to sample week** restores the demo.
 

@@ -8,9 +8,12 @@ sys.path.insert(
 )
 
 from services import sample_data
+from database_test_utils import DatabaseTestMixin
+from unittest.mock import patch
+from sqlalchemy.exc import SQLAlchemyError
 
 
-class TestSampleData(unittest.TestCase):
+class TestSampleData(DatabaseTestMixin, unittest.TestCase):
 
     def test_load_sample_clubs(self):
         clubs = sample_data.load_sample_clubs()
@@ -38,7 +41,10 @@ class TestSampleData(unittest.TestCase):
     def test_load_sample_events(self):
         events = sample_data.load_sample_events()
 
-        self.assertEqual(len(events), 12)
+        with (sample_data.DATA_DIR / "sample_events.json").open(
+            "r", encoding="utf-8"
+        ) as file:
+            self.assertEqual(len(events), len(json.load(file)))
 
         required_fields = {
             "id",
@@ -77,15 +83,13 @@ class TestSampleData(unittest.TestCase):
         self.assertIsNone(sample_data.get_club(999))
 
     def test_get_club_data_unavailable(self):
-        original_data_dir = sample_data.DATA_DIR
-
-        try:
-            sample_data.DATA_DIR = Path("/nonexistent_directory")
-
+        with patch(
+            "services.sample_data.get_session_factory",
+            side_effect=SQLAlchemyError("Database unavailable")
+        ):
             with self.assertRaises(sample_data.DataUnavailableError):
                 sample_data.get_club(6)
-        finally:
-            sample_data.DATA_DIR = original_data_dir
+
 
     def test_get_event_found(self):
         event = sample_data.get_event(3)
@@ -103,15 +107,12 @@ class TestSampleData(unittest.TestCase):
         self.assertIsNone(sample_data.get_event(999))
 
     def test_get_event_data_unavailable(self):
-        original_data_dir = sample_data.DATA_DIR
-
-        try:
-            sample_data.DATA_DIR = Path("/nonexistent_directory")
-
+        with patch(
+            "services.sample_data.get_session_factory",
+            side_effect=SQLAlchemyError("Database unavailable")
+        ):
             with self.assertRaises(sample_data.DataUnavailableError):
                 sample_data.get_event(3)
-        finally:
-            sample_data.DATA_DIR = original_data_dir
 
 
 if __name__ == "__main__":

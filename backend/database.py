@@ -12,18 +12,27 @@ DEFAULT_DATABASE = Path(__file__).resolve().parent / "clubsync.db"
 
 def get_database_url(database_url=None):
     url = (database_url or os.getenv("DATABASE_URL", "")).strip()
+    is_production = bool(os.getenv("RENDER"))
 
     if not url:
+        if is_production:
+            raise RuntimeError(
+                "DATABASE_URL is required in production."
+            )
         return f"sqlite:///{DEFAULT_DATABASE}"
 
     if url.startswith("postgres://"):
-        return url.replace(
+        url = url.replace(
             "postgres://", "postgresql+psycopg://", 1
         )
-
-    if url.startswith("postgresql://"):
-        return url.replace(
+    elif url.startswith("postgresql://"):
+        url = url.replace(
             "postgresql://", "postgresql+psycopg://", 1
+        )
+
+    if is_production and not url.startswith("postgresql+psycopg://"):
+        raise RuntimeError(
+            "Production requires a PostgreSQL database URL."
         )
 
     return url

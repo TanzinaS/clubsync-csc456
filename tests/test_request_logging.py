@@ -11,7 +11,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[1] / "backend")
 )
 
-from app import create_app
+from database_test_utils import create_app
 from flask import g
 from services.sample_data import DataUnavailableError
 
@@ -19,7 +19,8 @@ from services.sample_data import DataUnavailableError
 class TestRequestLogging(unittest.TestCase):
 
     def setUp(self):
-        self.app = create_app()
+        self.app = create_app("sqlite:///:memory:")
+        self.addCleanup(self.app.extensions["db_engine"].dispose)
         self.app.config["TESTING"] = True
         self.client = self.app.test_client()
 

@@ -8,8 +8,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[1] / "backend")
 )
 
-from app import create_app
-from services.demo_user import reset_demo_user
+from database_test_utils import DatabaseTestMixin
 from services.sample_data import (
     load_sample_clubs,
     load_sample_events,
@@ -17,13 +16,8 @@ from services.sample_data import (
 )
 
 
-class TestBackendServer(unittest.TestCase):
+class TestBackendServer(DatabaseTestMixin, unittest.TestCase):
 
-    def setUp(self):
-        reset_demo_user()
-        self.app = create_app()
-        self.app.config["TESTING"] = True
-        self.client = self.app.test_client()
 
     def test_home(self):
         response = self.client.get("/")
@@ -94,13 +88,13 @@ class TestBackendServer(unittest.TestCase):
 
         events = response.get_json()
 
-        # All 12 shared events must be returned.
-        self.assertEqual(len(events), 12)
+        # All seeded events must be returned.
+        self.assertEqual(len(events), len(load_sample_events()))
 
         # Verify chronological event order.
         expected_ids = [
-            1, 2, 3, 4, 5, 6,
-            7, 8, 9, 10, 12, 11
+            event["id"]
+            for event in sorted_events(load_sample_events())
         ]
 
         actual_ids = [event["id"] for event in events]
@@ -328,7 +322,12 @@ class TestBackendServer(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
 
         event_ids = [event["id"] for event in response.get_json()]
-        self.assertEqual(event_ids, [3])
+        expected_ids = [
+            event["id"]
+            for event in sorted_events(load_sample_events())
+            if event["club_id"] == 6
+        ]
+        self.assertEqual(event_ids, expected_ids)
 
     # Issue #88: No followed clubs should return an empty list.
     def test_personalized_events_empty_state(self):
@@ -348,7 +347,12 @@ class TestBackendServer(unittest.TestCase):
         events = response.get_json()
         event_ids = [event["id"] for event in events]
 
-        self.assertEqual(event_ids, [12, 11])
+        expected_ids = [
+            event["id"]
+            for event in sorted_events(load_sample_events())
+            if event["club_id"] in {5, 10}
+        ]
+        self.assertEqual(event_ids, expected_ids)
 
     # Issue #88: Following the same club twice should not duplicate events.
     def test_personalized_events_duplicate_follows(self):

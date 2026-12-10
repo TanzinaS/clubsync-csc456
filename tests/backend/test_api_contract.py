@@ -9,17 +9,11 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[2] / "backend")
 )
 
-from app import create_app
-from services.demo_user import reset_demo_user
+from database_test_utils import DatabaseTestMixin
 
 
-class TestAPIContract(unittest.TestCase):
+class TestAPIContract(DatabaseTestMixin, unittest.TestCase):
 
-    def setUp(self):
-        reset_demo_user()
-        self.app = create_app()
-        self.app.config["TESTING"] = True
-        self.client = self.app.test_client()
 
     def assert_user_contract(self, user):
         # Section 3.4: Exact V1 user fields

@@ -1,6 +1,5 @@
 
 import sys
-import json
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -9,19 +8,16 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parents[1] / "backend")
 )
 
-from app import create_app
+from database_test_utils import DatabaseTestMixin
+from sqlalchemy.exc import SQLAlchemyError
 from services.sample_data import (
     load_sample_clubs,
     DataUnavailableError,
 )
 
 
-class TestJsonErrors(unittest.TestCase):
+class TestJsonErrors(DatabaseTestMixin, unittest.TestCase):
 
-    def setUp(self):
-        self.app = create_app()
-        self.app.config["TESTING"] = True
-        self.client = self.app.test_client()
 
     def test_404_not_found(self):
         response = self.client.get("/api/does-not-exist")
@@ -69,15 +65,15 @@ class TestJsonErrors(unittest.TestCase):
             {"error": "Internal server error"}
         )
 
-    def test_500_missing_data_file(self):
+    def test_500_event_database_unavailable(self):
         @self.app.get("/api/test-missing-data")
         def test_missing_data():
             from services.sample_data import load_sample_events
             return load_sample_events()
 
         with patch(
-            "pathlib.Path.open",
-            side_effect=FileNotFoundError("Missing file")
+            "services.sample_data.get_session_factory",
+            side_effect=SQLAlchemyError("Database unavailable")
         ):
             response = self.client.get("/api/test-missing-data")
 
@@ -87,17 +83,15 @@ class TestJsonErrors(unittest.TestCase):
             {"error": "Data unavailable"}
         )
 
-    def test_500_invalid_json_data(self):
+    def test_500_event_query_failure(self):
         @self.app.get("/api/test-invalid-json")
         def test_invalid_json():
             from services.sample_data import load_sample_events
             return load_sample_events()
 
         with patch(
-            "services.sample_data.json.load",
-            side_effect=json.JSONDecodeError(
-                "Invalid JSON", "", 0
-            )
+            "services.sample_data.get_session_factory",
+            side_effect=SQLAlchemyError("Event query failed")
         ):
             response = self.client.get("/api/test-invalid-json")
 
@@ -107,14 +101,14 @@ class TestJsonErrors(unittest.TestCase):
             {"error": "Data unavailable"}
         )
 
-    def test_500_missing_clubs_data_file(self):
+    def test_500_club_database_unavailable(self):
         @self.app.get("/api/test-missing-clubs")
         def test_missing_clubs():
             return load_sample_clubs()
 
         with patch(
-            "pathlib.Path.open",
-            side_effect=FileNotFoundError("Missing clubs file")
+            "services.sample_data.get_session_factory",
+            side_effect=SQLAlchemyError("Club database unavailable")
         ):
             response = self.client.get("/api/test-missing-clubs")
 
@@ -127,8 +121,8 @@ class TestJsonErrors(unittest.TestCase):
     # Issue #83: Directly test the clubs data loader.
     def test_clubs_loader_raises_data_unavailable(self):
         with patch(
-            "pathlib.Path.open",
-            side_effect=FileNotFoundError("Missing clubs file")
+            "services.sample_data.get_session_factory",
+            side_effect=SQLAlchemyError("Club database unavailable")
         ):
             with self.assertRaises(DataUnavailableError):
                 load_sample_clubs()

@@ -5,17 +5,12 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 
-from app import create_app
+from database_test_utils import DatabaseTestMixin
 from api.events import escape_ics, fold_ics_line
 from services.sample_data import load_sample_events
 
 
-class TestCalendarExport(unittest.TestCase):
-
-    def setUp(self):
-        self.app = create_app()
-        self.app.config["TESTING"] = True
-        self.client = self.app.test_client()
+class TestCalendarExport(DatabaseTestMixin, unittest.TestCase):
 
     def test_valid_calendar_export(self):
         response = self.client.get("/api/events/1/calendar")

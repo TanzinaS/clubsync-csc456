@@ -29,6 +29,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.useRealTimers();
 });
 
 describe('loadDirectory', () => {
@@ -49,7 +50,7 @@ describe('loadDirectory', () => {
       'https://clubsync-api.example/api/events',
     ]);
     expect(directory.clubs).toHaveLength(14);
-    expect(directory.events).toHaveLength(12);
+    expect(directory.events).toHaveLength(apiEvents.length);
     // prepareDirectory() still normalizes categories, joins clubs and sorts by start time.
     expect(directory.clubs.find(club => club.id === 6).category).toBe('Tech');
     expect(directory.events.every(event => event.club.id === event.club_id)).toBe(true);
@@ -63,7 +64,7 @@ describe('loadDirectory', () => {
     await loadDirectory();
     const { directory } = await importData();
 
-    expect(directory.events).toHaveLength(12);
+    expect(directory.events).toHaveLength(apiEvents.length);
   });
 
   it('shares one request between concurrent callers', async () => {
@@ -111,7 +112,7 @@ describe('loadDirectory', () => {
 
     mockApi();
     await loadDirectory();
-    expect(directory.events).toHaveLength(12);
+    expect(directory.events).toHaveLength(apiEvents.length);
   });
 });
 
@@ -125,7 +126,10 @@ describe('calendar startup', () => {
     expect(events).not.toHaveBeenCalled();
   });
 
-  it('opens on the first loaded event week once initialized', async () => {
+  it('opens on the current week once initialized', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-18T12:00:00-05:00'));
+
     mockApi();
     const { loadDirectory } = await importData();
     const { calendarPage, initCalendar } = await import('../src/pages/calendar.js');
@@ -166,3 +170,4 @@ describe('pages before or without data', () => {
     expect(eventsPage(new URLSearchParams({ club: '6' }))).toContain('<option value="6" selected>Robotics Club</option>');
   });
 });
+

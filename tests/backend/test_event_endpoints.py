@@ -125,7 +125,19 @@ class TestEventEndpoints(DatabaseTestMixin, unittest.TestCase):
         response = self.client.get("/api/events?club_id=6")
         self.assertEqual(response.status_code, 200)
         events = response.get_json()
-        self.assertEqual([event["id"] for event in events], [3])
+
+        expected = sorted(
+            [
+                event for event in load_sample_events()
+                if event["club_id"] == 6
+            ],
+            key=lambda event: (
+                datetime.fromisoformat(event["start_time"].replace("Z", "+00:00")),
+                event["id"],
+            ),
+        )
+
+        self.assertEqual(events, expected)
         self.assertTrue(all(event["club_id"] == 6 for event in events))
 
     def test_unknown_club_returns_empty_list(self):

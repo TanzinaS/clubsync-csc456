@@ -4,10 +4,11 @@ import { readFileSync } from 'node:fs';
 import { prepareDirectory, filterEvents, dayKey, startOfWeek, addDays, weekEvents, minutesOfDay, calendarFile, escapeHTML } from '../src/services/directory.js';
 
 const readData = name => JSON.parse(readFileSync(new URL(`../../data/${name}.json`, import.meta.url), 'utf8'));
-const { clubs, events } = prepareDirectory(readData('sample_clubs'), readData('sample_events'));
+const apiEvents = readData('sample_events');
+const { clubs, events } = prepareDirectory(readData('sample_clubs'), apiEvents);
 
 test('sample records join valid clubs and have chronological, valid times', () => {
-  assert.equal(events.length, 12);
+  assert.equal(events.length, apiEvents.length);
   assert.equal(new Set(events.map(e => e.id)).size, events.length);
   assert.equal(new Set(clubs.map(c => c.id)).size, clubs.length);
   for (const event of events) {
@@ -27,11 +28,11 @@ test('search matches title, club and location, case-insensitively', () => {
 });
 
 test('category, club and search filters intersect and can return no results', () => {
-  assert.equal(filterEvents(events, { category: 'Tech' }).length, 2);
-  assert.deepEqual(filterEvents(events, { category: 'Tech', club: '6', search: 'Marshak' }).map(e => e.id), [3]);
+  assert.equal(filterEvents(events, { category: 'Tech' }).length, 3);
+  assert.deepEqual(filterEvents(events, { category: 'Tech', club: '6', search: 'Marshak' }).map(e => e.id), [3, 16]);
   assert.equal(filterEvents(events, { category: 'Arts', club: '6' }).length, 0);
-  assert.equal(filterEvents(events, { club: '9' }).length, 0);
-  assert.equal(filterEvents(events).length, 12);
+  assert.equal(filterEvents(events, { club: '9' }).length, 1);
+  assert.equal(filterEvents(events).length, apiEvents.length);
 });
 
 test('campus dates and time positions use New York time, independent of browser zone', () => {
@@ -46,11 +47,12 @@ test('campus dates and time positions use New York time, independent of browser 
 test('week navigation partitions sample events and supports empty weeks', () => {
   assert.equal(weekEvents(events, '2026-11-16').length, 5);
   assert.equal(weekEvents(events, '2026-11-23').length, 1);
-  assert.equal(weekEvents(events, '2026-11-09').length, 0);
+  assert.equal(weekEvents(events, '2026-11-09').length, 2);
+  assert.equal(weekEvents(events, '2026-11-02').length, 0);
 });
 
 test('calendar exports UTC timestamps, escaped content and folded lines', () => {
-  const file = calendarFile({ ...events[0], description: 'Hello, campus;\n' + 'é'.repeat(80) });
+  const file = calendarFile({ ...events.find(e => e.id === 1), description: 'Hello, campus;\n' + 'é'.repeat(80) });
   assert.ok(file.startsWith('BEGIN:VCALENDAR\r\n'));
   assert.ok(file.includes('DTSTART:20261116T180000Z'));
   assert.ok(file.includes('DTEND:20261116T200000Z'));
@@ -62,3 +64,4 @@ test('calendar exports UTC timestamps, escaped content and folded lines', () => 
 test('rendered data cannot inject HTML', () => {
   assert.equal(escapeHTML('<img src="x" onerror=\'bad\'>&'), '&lt;img src=&quot;x&quot; onerror=&#39;bad&#39;&gt;&amp;');
 });
+

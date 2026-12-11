@@ -144,3 +144,67 @@
     ]
   }
 ]
+
+{
+  "id": 13,
+  "club_id": 8,
+  "title": "Campus Game Night",
+  "description": "Take a break from classes and enjoy an evening of board games, friendly competition, and meeting fellow students.",
+  "start_time": "2026-11-10T16:00:00-05:00",
+  "end_time": "2026-11-10T18:00:00-05:00",
+  "location": "NAC Student Lounge",
+  "tags": ["Social"]
+},
+{
+  "id": 14,
+  "club_id": 9,
+  "title": "Community Cleanup Day",
+  "description": "Join fellow students in helping keep our campus clean. Volunteers are welcome to participate and make a positive impact.",
+  "start_time": "2026-11-12T12:00:00-05:00",
+  "end_time": "2026-11-12T14:00:00-05:00",
+  "location": "South Campus",
+  "tags": ["Community Service"]
+},
+{
+  "id": 15,
+  "club_id": 1,
+  "title": "Finals Study Session",
+  "description": "Prepare for upcoming exams with fellow students. Work through practice problems, share study strategies, and review course material together.",
+  "start_time": "2026-12-09T13:00:00-05:00",
+  "end_time": "2026-12-09T15:00:00-05:00",
+  "location": "NAC 4/120",
+  "tags": ["Academic"]
+},
+{
+  "id": 16,
+  "club_id": 6,
+  "title": "Intro to Python Workshop",
+  "description": "Learn the basics of Python programming through hands-on exercises. Beginners are welcome to attend.",
+  "start_time": "2026-12-10T15:00:00-05:00",
+  "end_time": "2026-12-10T17:00:00-05:00",
+  "location": "Marshak 418",
+  "tags": ["Tech"]
+},
+{
+  "id": 17,
+  "club_id": 11,
+  "title": "Winter Cultural Celebration",
+  "description": "Celebrate the diversity of our campus through music, conversation, and cultural activities. All students are welcome.",
+  "start_time": "2026-12-11T16:00:00-05:00",
+  "end_time": "2026-12-11T18:00:00-05:00",
+  "location": "NAC Ballroom",
+  "tags": ["Cultural"]
+},
+{
+  "id": 18,
+  "club_id": 3,
+  "title": "End-of-Semester Social",
+  "description": "Celebrate the end of the semester with fellow students. Enjoy refreshments, games, and a chance to connect before winter break.",
+  "start_time": "2026-12-14T14:00:00-05:00",
+  "end_time": "2026-12-14T16:00:00-05:00",
+  "location": "NAC Student Lounge",
+  "tags": ["Social"]
+}
+]
+
+

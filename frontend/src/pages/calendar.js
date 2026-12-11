@@ -1,15 +1,15 @@
 import { directory } from '../services/data.js';
-import {
-  dayKey, addDays, startOfWeek, formatDay, formatTime,
-  minutesOfDay, weekEvents, groupByDay, escapeHTML as h
-} from '../services/directory.js';
+import { dayKey, addDays, startOfWeek, formatDay, formatTime, minutesOfDay, weekEvents, groupByDay, escapeHTML as h } from '../services/directory.js';
 import { icon, categoryClass, timeline } from '../components/ui.js';
 
+let sampleWeek = null;
 let activeWeek = null;
+let sampleClock = true;
 
-// Open the calendar on the current week.
-export function initCalendar() {
-  activeWeek = startOfWeek(dayKey(new Date()));
+// Call once the directory has loaded (or failed to), so the sample week comes from the API data.
+export function initCalendar(events = directory.events) {
+  sampleWeek = activeWeek = startOfWeek(dayKey(events[0]?.start_time || new Date()));
+  sampleClock = true;
 }
 
 export function changeWeek(direction) {
@@ -32,7 +32,6 @@ export function changeWeek(direction) {
 
 export function calendarPage() {
   if (!activeWeek) initCalendar();
-
   const items = weekEvents(directory.events, activeWeek);
   const dates = Array.from({ length: 7 }, (_, i) => addDays(activeWeek, i));
   const current = new Date();

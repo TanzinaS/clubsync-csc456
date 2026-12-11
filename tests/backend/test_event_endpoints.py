@@ -6,22 +6,18 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 
-from app import create_app
+from database_test_utils import DatabaseTestMixin
 from services.sample_data import load_sample_events
 
 
-class TestEventEndpoints(unittest.TestCase):
-    def setUp(self):
-        self.app = create_app()
-        self.app.config["TESTING"] = True
-        self.client = self.app.test_client()
+class TestEventEndpoints(DatabaseTestMixin, unittest.TestCase):
 
     def test_all_shared_events_are_returned(self):
         response = self.client.get("/api/events")
         self.assertEqual(response.status_code, 200)
 
         events = response.get_json()
-        self.assertEqual(len(events), 12)
+        self.assertEqual(len(events), len(load_sample_events()))
 
         expected = sorted(
             load_sample_events(),
@@ -33,7 +29,7 @@ class TestEventEndpoints(unittest.TestCase):
         self.assertEqual(events, expected)
         self.assertEqual(
             [event["id"] for event in events],
-            [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 11],
+            [event["id"] for event in expected],
         )
 
     @patch("api.events.load_sample_events")
@@ -73,7 +69,7 @@ class TestEventEndpoints(unittest.TestCase):
             "id", "club_id", "title", "description",
             "start_time", "end_time", "location", "tags",
         }
-        self.assertEqual(len(events), 12)
+        self.assertEqual(len(events), len(load_sample_events()))
 
         for event in events:
             with self.subTest(event_id=event["id"]):

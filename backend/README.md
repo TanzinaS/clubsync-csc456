@@ -4,7 +4,7 @@ Server-side code for ClubSync: API endpoints, data handling, authentication, and
 
 **Team:** Sangita, Sarinda, Yazmyrat (Backend Developers)
 **Framework:** Python / Flask, with Flask-Cors.
-**Database:** Not connected; API currently uses in-memory sample data.
+**Database:** SQLAlchemy with PostgreSQL support and SQLite for local development and testing.
 
 Individual responsibilities will be listed in the root README once finalized.
 
@@ -13,7 +13,7 @@ Individual responsibilities will be listed in the root README once finalized.
 | Folder | Purpose | Examples |
 |---|---|---|
 | `api/` | Endpoints (routes) the frontend calls | Get list of events, get one club |
-| `models/` | Definitions of data and database tables | Club, Event, User |
+| `models/` | SQLAlchemy database models | Club, Event, User, Follow |
 | `services/` | Business logic, kept separate from routes | Filtering events by club, building a user's calendar |
 | `integrations/` | Code that talks to outside services | Google Calendar (planned) |
 
@@ -24,6 +24,8 @@ Never hard-code API keys, database passwords, or OAuth secrets. Load them from e
 The `backend/.env.example` file documents the environment variables used by the backend. It contains no real credentials.
 
 ### Environment Variables
+
+- `DATABASE_URL` (optional): Database connection URL. If unset, SQLite uses `backend/clubsync.db`. PostgreSQL is supported through psycopg.
 
 - `FLASK_DEBUG=false` — Disables Flask debug mode by default. Set to `true` only for local development.
 - `FRONTEND_ORIGIN=http://localhost:5173` — Specifies which frontend origin is allowed to access the API.
@@ -80,7 +82,7 @@ gunicorn --workers 1 --bind 127.0.0.1:5001 --chdir backend app:app
 
 Gunicorn runs the Flask application using one worker.
 
-The single-worker setting is required because ClubSync currently stores the demo user in memory.
+The single-worker setting is retained for the current deployment configuration. Demo-user follows are stored in the database.
 
 ### Render Deployment Configuration
 
@@ -113,7 +115,7 @@ Replace the example frontend URL with the actual deployed frontend origin.
 
 Render provides the `PORT` environment variable.
 
-The application uses one Gunicorn worker to keep the demo user's in-memory state consistent.
+The current deployment uses one Gunicorn worker. Production PostgreSQL configuration is tracked in Issue #159.
 
 The backend health endpoint is:
 
@@ -121,20 +123,29 @@ The backend health endpoint is:
 
 Render service creation and deployment settings will be coordinated with Tanzina.
 
+## Database Storage
+
+- `database.py` configures the engine and session factory.
+- `models/database.py` defines Club, Event, User, and Follow.
+- `services/seed_data.py` seeds records by ID.
+- `services/sample_data.py` reads database records.
+- `services/demo_user.py` manages persistent follows.
+
+Tables are created and seeded automatically on startup.
+Repeated seeding preserves saved follows.
+Automated tests use isolated SQLite databases.
+
 ## Demo User Limitations (V1)
 
-ClubSync currently uses a single demo user stored in memory.
+- All visitors share one demo user.
+- Followed clubs persist across application restarts.
+- Database constraints prevent duplicate follows.
+- `reset_demo_user()` clears saved demo-user follows.
+- Real authentication and individual accounts are not implemented.
 
-- All visitors share the same demo user and followed clubs.
-- Followed clubs are lost whenever the Flask server restarts.
-- The in-memory demo user is not stored in a database.
-- V1 requires a single server worker because multiple workers would maintain separate copies of the demo user.
-- The `reset_demo_user()` function clears followed clubs before tests to prevent tests from affecting one another.
+Production database hosting is tracked in Issue #159.
 
-These limitations are temporary until persistent user accounts and database storage are implemented.
-
-
-### Environment Variables
+### Local Environment Setup
 
 The Flask application does not automatically load variables
 from a `.env` file.

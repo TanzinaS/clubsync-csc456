@@ -1,3 +1,5 @@
+import os
+from tempfile import TemporaryDirectory
 
 import json
 import socket
@@ -22,6 +24,11 @@ class TestBackendStartup(unittest.TestCase):
             sock.bind(("127.0.0.1", PORT))
 
         # Start the real Flask backend.
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+
+        database_url = f"sqlite:///{Path(directory.name) / 'startup.db'}"
+
         self.server = subprocess.Popen(
             [
                 sys.executable,
@@ -33,6 +40,7 @@ class TestBackendStartup(unittest.TestCase):
                 "--no-reload",
             ],
             cwd=BACKEND_DIR,
+            env={**os.environ, "DATABASE_URL": database_url},
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )

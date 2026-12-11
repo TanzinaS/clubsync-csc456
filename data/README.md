@@ -1,7 +1,7 @@
 
-## Draft Fields
+## Seed Data Fields
 
-These fields are a starting point and will likely change once the backend team designs the database.
+These fields match the V1 API contract and are used to seed the database.
 
 **Club:** `id`, `name`, `category`, `description`, `contact_email`
 
@@ -13,8 +13,16 @@ Do not put real student personal information in this folder.
 
 ## Frontend sample schedule
 
-The frontend reads both JSON files directly through `frontend/src/services/data.js`. The events file contains 12 fictional events across November 16–December 8, 2026, linked by `club_id` to the clubs file. All timestamps include the New York UTC offset. The first five events populate the November 16–22 calendar week.
+The JSON files contain fictional clubs and events linked by `club_id`. These files are database seed inputs, not the live API data source. All timestamps include the New York UTC offset. The first five events populate the November 16–22 calendar week.
 
 Use the first entry in an event's `tags` array for its display category: Tech, Cultural, Arts, Academic, Sports, Faith, Social, Community Service, or Other. Original club categories such as Engineering and Media are mapped to these display categories in `frontend/src/services/directory.js`.
 
-The current Flask endpoints maintain separate in-memory records; they do not yet read these files.
+The Flask endpoints read clubs and events from the database.
+
+## Updating Seed Data
+
+1. Update the appropriate sample JSON file.
+2. Preserve existing record IDs.
+3. Restart the backend to rerun database seeding.
+
+Seeding inserts new records and updates existing records by ID without duplicating records or deleting saved follows. Event counts are determined dynamically from the seed files.

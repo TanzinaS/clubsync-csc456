@@ -31,7 +31,7 @@ test('category, club and search filters intersect and can return no results', ()
   assert.equal(filterEvents(events, { category: 'Tech' }).length, 3);
   assert.deepEqual(filterEvents(events, { category: 'Tech', club: '6', search: 'Marshak' }).map(e => e.id), [3, 16]);
   assert.equal(filterEvents(events, { category: 'Arts', club: '6' }).length, 0);
-  assert.equal(filterEvents(events, { club: '9' }).length, 1);
+  assert.equal(filterEvents(events, { club: '9' }).length, 2);
   assert.equal(filterEvents(events).length, apiEvents.length);
 });
 

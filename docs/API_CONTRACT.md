@@ -4,7 +4,7 @@
 
 **Issue #27:** Yazmyrat, the data owner and [#27](https://github.com/TanzinaS/clubsync-csc456/issues/27)'s assignee, approved this format in his review of this PR, with one clarification: Baking Club (club 3) keeps its existing `Culinary arts` category (section 3.2).
 
-**Based on:** `main` at `5531d16`, open PRs, and issues, as of 2026-11-05.
+**Based on:** `main` at `3d45e50`, merged PRs, and open issues, as of 2026-12-12.
 
 **Related:** [PROJECT_SPEC.md](PROJECT_SPEC.md) covers the wider project, roles, and sequence.
 
@@ -594,20 +594,20 @@ These are the choices this draft proposes where the repo does not settle the que
 
 ## 8. Gap checklist: contract vs. what the backend serves today
 
-Status reviewed against `main` at `06e8d18` on 2026-12-10 using merged PRs and implementation evidence. Checked items reflect completed work; unchecked items identify remaining work. Items tagged `[Post-V1]` are not required for V1. Other unchecked items are V1 work. Owners follow the checklist in #57 where it assigns them; the others are suggestions.
+Status reviewed against `main` at `3d45e50` on 2026-12-12 using merged PRs and implementation evidence. Checked items reflect completed work; unchecked items identify remaining work. Items tagged `[Post-V1]` are not required for V1. Other unchecked items are V1 work. Owners follow the checklist in #57 where it assigns them; the others are suggestions.
 
 ### Data
 
 - [x] Confirm the club and event format for #27. Approved in Yazmyrat's review of PR [#63](https://github.com/TanzinaS/clubsync-csc456/pull/63), with club 3 keeping `Culinary arts`. *Yazmyrat*
 - [ ] `[Post-V1]` Migrate 9 club `category` values (section 3.2). Club 3 keeps `Culinary arts`. Not part of V1. *Yazmyrat*
 - [x] Loaders merged in [#55](https://github.com/TanzinaS/clubsync-csc456/pull/55), in `backend/services/sample_data.py`, with tests. The club and event endpoints use the shared loaders (PRs [#122](https://github.com/TanzinaS/clubsync-csc456/pull/122), [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123), [#128](https://github.com/TanzinaS/clubsync-csc456/pull/128), [#129](https://github.com/TanzinaS/clubsync-csc456/pull/129)). *Yazmyrat*
-- [ ] Validate clubs and events against the agreed format, [#29](https://github.com/TanzinaS/clubsync-csc456/issues/29). *Yazmyrat, QA*
+- [x] Validate clubs and events against the agreed format, [#29](https://github.com/TanzinaS/clubsync-csc456/issues/29). *Yazmyrat, QA* (PR [#154](https://github.com/TanzinaS/clubsync-csc456/pull/154); 9 validation tests passed locally.)
 
 ### Events
 
 - [x] `GET /api/events/{id}` route, with a JSON `404` for an unknown ID (merged in [#59](https://github.com/TanzinaS/clubsync-csc456/pull/59)).
 - [x] `club_id` filter, with `400` for a non-integer value (merged in [#59](https://github.com/TanzinaS/clubsync-csc456/pull/59)).
-- [x] `GET /api/events` serves all 12 events in the sample data format. (PR [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123)) *SShrestha57*
+- [x] `GET /api/events` serves all shared events in the sample data format. (PR [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123)) *SShrestha57*
 - [x] `GET /api/events/{id}` serves the sample data format. (PR [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123)) *SShrestha57*
 - [x] Stop hiding past events by default. (PR [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123)) *SShrestha57*
 - [ ] `[Post-V1]` Add `category`, `from`, and `to` filtering. Not started. Today these params are silently ignored. *SShrestha57*
@@ -647,7 +647,7 @@ Status reviewed against `main` at `06e8d18` on 2026-12-10 using merged PRs and i
 
 ### Tests
 
-- [x] Backend test discovery, endpoint tests, and CI coverage reporting are implemented ([#50](https://github.com/TanzinaS/clubsync-csc456/pull/50), [#51](https://github.com/TanzinaS/clubsync-csc456/pull/51), [#54](https://github.com/TanzinaS/clubsync-csc456/pull/54), [#55](https://github.com/TanzinaS/clubsync-csc456/pull/55), [#60](https://github.com/TanzinaS/clubsync-csc456/pull/60), [#62](https://github.com/TanzinaS/clubsync-csc456/pull/62)). Merged PR [#157](https://github.com/TanzinaS/clubsync-csc456/pull/157) recorded 82 passing backend tests and 97% coverage.
+- [x] Backend test discovery, endpoint tests, and CI coverage reporting are implemented ([#50](https://github.com/TanzinaS/clubsync-csc456/pull/50), [#51](https://github.com/TanzinaS/clubsync-csc456/pull/51), [#54](https://github.com/TanzinaS/clubsync-csc456/pull/54), [#55](https://github.com/TanzinaS/clubsync-csc456/pull/55), [#60](https://github.com/TanzinaS/clubsync-csc456/pull/60), [#62](https://github.com/TanzinaS/clubsync-csc456/pull/62)). Merged PR [#157](https://github.com/TanzinaS/clubsync-csc456/pull/157) recorded 82 passing backend tests and 97% coverage. Local verification against main at `3d45e50` on 2026-12-12 passed all 115 backend tests with 98% coverage.
 - [x] Backend server tests updated for the shared club and event formats (PRs [#122](https://github.com/TanzinaS/clubsync-csc456/pull/122), [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123), [#128](https://github.com/TanzinaS/clubsync-csc456/pull/128)).
 - [x] Event endpoint tests updated for the V1 contract, including past events and timestamp fields (PRs [#61](https://github.com/TanzinaS/clubsync-csc456/pull/61), [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123), [#129](https://github.com/TanzinaS/clubsync-csc456/pull/129)).
 - [x] V1 API contract tests implemented ([PR #149](https://github.com/TanzinaS/clubsync-csc456/pull/149)).
@@ -658,7 +658,10 @@ Status reviewed against `main` at `06e8d18` on 2026-12-10 using merged PRs and i
 - [x] `[V1]` Read the API address from `VITE_API_BASE_URL`. (PR [#116](https://github.com/TanzinaS/clubsync-csc456/pull/116)) *Denisa*
 - [x] Add follow buttons and load followed clubs from `GET /api/me`. (PR [#147](https://github.com/TanzinaS/clubsync-csc456/pull/147))
 - [x] Implement the personalized data service. (PR [#150](https://github.com/TanzinaS/clubsync-csc456/pull/150))
-- [ ] Complete the personalized feed UI ([#113](https://github.com/TanzinaS/clubsync-csc456/issues/113)) and calendar integration ([#114](https://github.com/TanzinaS/clubsync-csc456/issues/114)). *Denisa*
+- [x] Complete the personalized feed UI (PR [#162](https://github.com/TanzinaS/clubsync-csc456/pull/162)). *Denisa*
+- [ ] Complete personalized calendar integration ([#114](https://github.com/TanzinaS/clubsync-csc456/issues/114)). *Denisa*
 - [ ] `[Post-V1]` Add club pages. *Denisa*
 - [ ] `[Post-V1]` Remove `categoryAliases` if the data migration is approved, except the `Culinary arts` entry that club 3 still needs. *Denisa*
 - [ ] `[Post-V1]` Add the real sign-in flow if accounts are approved. *Denisa*
+
+**Verified CI baseline (PR #154):** The final pull-request CI run at `c7b80af`, subsequently merged into main at `3d45e50`, passed 115 backend tests with 98% coverage and 160 frontend tests with 93.60% statements, 88.77% branches, 95.71% functions, and 95.17% lines. All coverage gates and the frontend production build passed. These results match local verification. [CI evidence](https://github.com/TanzinaS/clubsync-csc456/pull/154/checks).

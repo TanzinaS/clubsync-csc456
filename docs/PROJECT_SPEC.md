@@ -2,7 +2,7 @@
 
 **Status:** Draft for team review. **Proposed items are not approved.** The V1 scope was confirmed by the PM on November 5, 2026. See V1 Scope in [API_CONTRACT.md](API_CONTRACT.md#v1-scope--confirmed-pm-decisions-november-5-2026). Where this spec differs from it, the V1 scope wins.
 
-**Based on:** `main` at `06e8d18`, merged PRs, and open issues, as of 2026-12-10.
+**Based on:** `main` at `3d45e50`, merged PRs, and open issues, as of 2026-12-12.
 
 **Companion doc:** [API_CONTRACT.md](API_CONTRACT.md) is the draft of the data shapes and endpoints this spec refers to. Yazmyrat, the data owner, approved the format in his review of PR #63. Baking Club (club 3) keeps its existing `Culinary arts` category.
 
@@ -37,9 +37,9 @@ ClubSync is a CCNY campus events and clubs web app. Students browse events, disc
 |---|---|---|
 | Frontend | Plain JavaScript modules, HTML, CSS | No UI framework. Hash-based routing. |
 | Frontend build | Vite 7 | Requires Node 22.12+, 24, or 26+ |
-| Frontend tests | Vitest 5 with V8 coverage | 131 tests passed in PR #157 CI |
+| Frontend tests | Vitest 5 with V8 coverage | 160 tests passed locally on 2026-12-12 |
 | Backend | Python, Flask 3, Flask-Cors | Runs on port 5001 |
-| Backend tests | Python `unittest` | 82 tests passed in PR #157 CI |
+| Backend tests | Python `unittest` | 115 tests passed locally on 2026-12-12 |
 | CI | GitHub Actions | `tests.yml` runs backend tests with coverage on pull requests to `main` |
 
 ### Current vs. proposed
@@ -61,12 +61,12 @@ Items tagged `[V1]` are confirmed for V1. **The other proposals below are not ap
 | Feature | Status | Frontend on `main` | Backend on `main` | Not yet on `main` |
 |---|---|---|---|---|
 | Events feed with search and category/club filtering | `[Done]` | Loads events from the API with client-side filtering (PR #120) | Shared events and club filtering (PR #123) | `[Post-V1]` API `category`, `from`, and `to` filters. |
-| Weekly calendar view | `[In Progress]` | Connected to the API (PR #120) | Returns past and upcoming events (PR #123) | Current week and real clock (#96); Following toggle (#114). |
+| Weekly calendar view | `[In Progress]` | Connected to the API (PR #120) | Returns past and upcoming events (PR #123) | Current week and real clock implemented (PR #154); Following toggle (#114) remains pending. |
 | Club discovery and club pages | `[Done]` | Searchable directory loads from the API (PR #120) | All 14 clubs (PR #122) | `[Post-V1]` `GET /api/clubs/{id}` and a club page. |
 | Event details view | `[Done]` | Detail dialog uses API-loaded data (PR #120) | Shared event format (PR #123) | None for V1. |
 | Follow / unfollow clubs | `[Done]` | Follow controls and current-user state (PR #147) | Supports all 14 clubs (PR #128); current user endpoint (PR #101) | `[Post-V1]` Per-user storage. |
-| Personalized events and calendar for a demo user | `[In Progress]` | Personalized data service implemented (PR #150) | Personalized events use the shared event format (PR #129) | Feed UI (#113), calendar toggle (#114), and testing (#72). `[Post-V1]` Real users. |
-| Calendar export (.ics) | `[Done]` | Download works and is tested | None | `[Post-V1]` Optional backend version in #56, deferred. See section 6. |
+| Personalized events and calendar for a demo user | `[In Progress]` | Personalized data service and Following feed implemented (PRs #150, #162) | Personalized events use the shared event format (PR #129) | Calendar toggle (#114) and testing (#72). `[Post-V1]` Real users. |
+| Calendar export (.ics) | `[Done]` | Download works and is tested | Backend export implemented (PR #160) | Final QA verification (#34). |
 | Authentication (sign-up, login, hashed passwords) | `[Not Started]` | Preview forms that send and save nothing | Nothing built | `[Post-V1]` See section 6. |
 
 ### Also tracked in FEATURES.md
@@ -135,7 +135,7 @@ JSON files provide seed data rather than live API storage. Repeated seeding pres
 
 ### Backend routes `[On main]`
 
-Route status reviewed against the implementation on `main` at `06e8d18`.
+Route status reviewed against the implementation on `main` at `3d45e50`.
 
 | Route | Function | File | Notes |
 |---|---|---|---|
@@ -172,10 +172,10 @@ The existing API fields, response formats, and club category values remain uncha
 
 | Suite | Result | Coverage |
 |---|---|---|
-| Frontend | 131 of 131 pass (PR #157) | Statements 89.25%, branches 80.98%, functions 95.23%, lines 92.48%. |
-| Backend | 82 of 82 pass (PR #157) | 97% overall coverage, exceeding the 95% coverage gate. |
+| Frontend | 160 of 160 pass (local verification) | Statements 93.60%, branches 88.77%, functions 95.71%, lines 95.17%. |
+| Backend | 115 of 115 pass (local verification) | 98% overall coverage, exceeding the 95% coverage gate. |
 
-Backend and frontend automated tests run in GitHub Actions. PR #157 passed both test suites and their coverage gates. Frontend CI was introduced in PR #53.
+Backend and frontend automated tests run in GitHub Actions. PR #157 passed both test suites and their coverage gates. Local verification against main at `3d45e50` on 2026-12-12 passed all 275 automated tests, both coverage gates, and the frontend production build. Frontend CI was introduced in PR #53.
 
 ### Pull requests
 
@@ -183,7 +183,7 @@ Backend and frontend automated tests run in GitHub Actions. PR #157 passed both 
 
 | PR | What it does | Review state | Note |
 |---|---|---|---|
-| #160 | Backend `.ics` export | Open | Replaces the previous PR #56 for issue #23; awaiting approval and merge. |
+| #160 | Backend `.ics` export | Merged | Completes issue #23 using previous work from PR #56. |
 | #53 | Frontend CI | Merged | Frontend automated tests run in CI. |
 | #61 | Event endpoint tests | Merged | Event endpoint tests are included in the backend suite. |
 
@@ -207,9 +207,10 @@ Owners come from the README and #57. Please correct anything that has changed. I
 
 - [x] Switch `services/data.js` to the live API (PR [#120](https://github.com/TanzinaS/clubsync-csc456/pull/120))
 - [x] Add loading, error, and retry states (PR [#146](https://github.com/TanzinaS/clubsync-csc456/pull/146))
-- [ ] Remove the sample-week default and preview clock from the calendar ([#96](https://github.com/TanzinaS/clubsync-csc456/issues/96)).
+- [x] Remove the sample-week default and preview clock from the calendar (PR [#154](https://github.com/TanzinaS/clubsync-csc456/pull/154)).
 - [x] Add follow and unfollow buttons, with state loaded through `GET /api/me` (PRs [#101](https://github.com/TanzinaS/clubsync-csc456/pull/101), [#147](https://github.com/TanzinaS/clubsync-csc456/pull/147))
-- [ ] Complete the personalized feed ([#113](https://github.com/TanzinaS/clubsync-csc456/issues/113)) and calendar ([#114](https://github.com/TanzinaS/clubsync-csc456/issues/114)), including empty states and personalized feature testing ([#72](https://github.com/TanzinaS/clubsync-csc456/issues/72)).
+- [x] Complete the personalized feed, including empty states (PR [#162](https://github.com/TanzinaS/clubsync-csc456/pull/162)).
+- [ ] Complete the personalized calendar ([#114](https://github.com/TanzinaS/clubsync-csc456/issues/114)) and personalized feature testing ([#72](https://github.com/TanzinaS/clubsync-csc456/issues/72)).
 - [x] Raise frontend test coverage and enforce coverage thresholds (PRs [#141](https://github.com/TanzinaS/clubsync-csc456/pull/141), [#142](https://github.com/TanzinaS/clubsync-csc456/pull/142))
 - [x] `[V1]` Read the API address from `VITE_API_BASE_URL` (PR [#116](https://github.com/TanzinaS/clubsync-csc456/pull/116))
 - [ ] `[Post-V1]` Build a single club page, with the club's info and events
@@ -223,7 +224,7 @@ Owners come from the README and #57. Please correct anything that has changed. I
 
 - [x] Add event details and the `club_id` filter ([#59](https://github.com/TanzinaS/clubsync-csc456/pull/59))
 - [x] Move routes to the shared data loaders (PRs [#122](https://github.com/TanzinaS/clubsync-csc456/pull/122), [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123), [#128](https://github.com/TanzinaS/clubsync-csc456/pull/128), [#129](https://github.com/TanzinaS/clubsync-csc456/pull/129))
-- [x] Serve all 14 clubs and 12 events in the shared format, including past events (PRs [#122](https://github.com/TanzinaS/clubsync-csc456/pull/122), [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123))
+- [x] Serve all 14 clubs and all shared events in the shared format, including past events (PRs [#122](https://github.com/TanzinaS/clubsync-csc456/pull/122), [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123))
 - [x] Add `GET /api/me`, returning `id`, `name`, and `followed_clubs` (PR [#101](https://github.com/TanzinaS/clubsync-csc456/pull/101))
 - [x] Update `/api/events/personalized` to use `start_time` and include past events (PR [#129](https://github.com/TanzinaS/clubsync-csc456/pull/129))
 - [x] Accept all 14 clubs in follow and unfollow (PR [#128](https://github.com/TanzinaS/clubsync-csc456/pull/128))
@@ -262,9 +263,9 @@ Owners come from the README and #57. Please correct anything that has changed. I
 
 - [x] Review and confirm the event and club format in the draft contract (#27). Approved in the PR [#63](https://github.com/TanzinaS/clubsync-csc456/pull/63) review, with club 3 keeping `Culinary arts`.
 - [x] Build the loaders, merged in [#55](https://github.com/TanzinaS/clubsync-csc456/pull/55) (#28)
-- [ ] Validate clubs and events: required fields, valid times, and matching `club_id` values ([#29](https://github.com/TanzinaS/clubsync-csc456/issues/29))
+- [x] Validate clubs and events: required fields, valid times, and matching `club_id` values ([#29](https://github.com/TanzinaS/clubsync-csc456/issues/29)) (PR [#154](https://github.com/TanzinaS/clubsync-csc456/pull/154); 9 validation tests passed locally.)
 - [ ] Resolve where real club and event data will come from, and who keeps it current (section 6)
-- [ ] Extend or replace the sample schedule ([#80](https://github.com/TanzinaS/clubsync-csc456/issues/80)).
+- [x] Extend the sample event schedule (PR [#154](https://github.com/TanzinaS/clubsync-csc456/pull/154)).
 - [ ] `[Post-V1]` Migrate 9 club `category` values to the shared list, if confirmed. Club 3 keeps `Culinary arts` (see the contract, section 3.2)
 
 ### QA (Ayman)
@@ -278,7 +279,7 @@ Owners come from the README and #57. Please correct anything that has changed. I
 - [ ] Complete end-to-end testing of all remaining V1 features ([#72](https://github.com/TanzinaS/clubsync-csc456/issues/72), [#34](https://github.com/TanzinaS/clubsync-csc456/issues/34), [#35](https://github.com/TanzinaS/clubsync-csc456/issues/35)).
 - [x] Add frontend interaction tests (PR [#152](https://github.com/TanzinaS/clubsync-csc456/pull/152)).
 - [ ] Complete personalized feature testing ([#72](https://github.com/TanzinaS/clubsync-csc456/issues/72)) and calendar export verification ([#34](https://github.com/TanzinaS/clubsync-csc456/issues/34)).
-- [x] Enforce the 95% backend coverage gate (PR [#141](https://github.com/TanzinaS/clubsync-csc456/pull/141)). PR [#157](https://github.com/TanzinaS/clubsync-csc456/pull/157) passed with 97% coverage.
+- [x] Enforce the 95% backend coverage gate (PR [#141](https://github.com/TanzinaS/clubsync-csc456/pull/141)). PR [#157](https://github.com/TanzinaS/clubsync-csc456/pull/157) passed with 97% coverage. Latest local verification passed with 98% coverage.
 - [ ] Complete the remaining checks: calendar ([#34](https://github.com/TanzinaS/clubsync-csc456/issues/34)), and full demo ([#35](https://github.com/TanzinaS/clubsync-csc456/issues/35))
 - [x] Add API contract tests for the agreed response schemas. (PR [#149](https://github.com/TanzinaS/clubsync-csc456/pull/149))
 
@@ -292,7 +293,7 @@ Owners come from the README and #57. Please correct anything that has changed. I
 - [x] Decide on the V1 hosts: Vercel for the frontend and Render for the backend. Production database hosting and integration are tracked in #159.
 - [x] Make frontend CI a required merge check (#48). (PR [#53](https://github.com/TanzinaS/clubsync-csc456/pull/53))
 - [x] Update `FEATURES.md` and the README's stack and setup sections. (PR [#145](https://github.com/TanzinaS/clubsync-csc456/pull/145))
-- [ ] Add the real deadline and project board link to the docs
+- [x] Add the final presentation and Sprint 4 report deadline (December 14, 2026) and the [ClubSync Project Board](https://github.com/users/TanzinaS/projects/1/views/7) to the docs. Project board reference: PR [#145](https://github.com/TanzinaS/clubsync-csc456/pull/145).
 - [ ] Prepare the final demo ([#5](https://github.com/TanzinaS/clubsync-csc456/issues/5))
 - [ ] `[Post-V1]` Wire deployment into GitHub Actions, with production settings stored as secrets. V1 needs a working deployment, not an automated one.
 - [x] `[V1]` Implement monitoring infrastructure: request logging (PR [#125](https://github.com/TanzinaS/clubsync-csc456/pull/125)), Sentry integration (PR [#133](https://github.com/TanzinaS/clubsync-csc456/pull/133)), and post-deployment smoke checks (PR [#144](https://github.com/TanzinaS/clubsync-csc456/pull/144)).
@@ -308,7 +309,7 @@ Owners come from the README and #57. Please correct anything that has changed. I
 | 3 | **Database** | JSON and in-memory follows before #158 | PostgreSQL | Persistent storage and follows | Sprint 4 | Decided: PostgreSQL for production, SQLite for local development and tests (#158). Production connection tracked in #159. |
 | 4 | **Deployment platform** | None | None yet | CI deployment, production config, monitoring, and the managed database choice | Before auth work starts | Vercel and Render |
 | 5 | Token or cookie sessions | None | Bearer tokens | Auth implementation | With decision 2 | Post-V1 |
-| 6 | `.ics`: frontend only or also backend | Frontend only | Keep the frontend version, with the backend as optional | PR #56, #23 | Soon | Frontend only. Backend export is post-V1. |
+| 6 | `.ics`: frontend only or also backend | Frontend only | Keep the frontend version, with the backend as optional | PR #56, #23 | Soon | Originally frontend only. Subsequently revised under #23; backend export merged in PR #160. |
 | 7 | Source of real club and event data | Fictional sample files | None yet. Already an open question in `FEATURES.md`. | Moving beyond sample data, and the "not a demo" goal | Before final demo | Open |
 | 8 | Can club officers post events? | No | None yet | Roles, and create and edit endpoints, which are not in the contract | Before final demo | Open |
 | 9 | Scope of RSVP and Google integrations | Not built | Cut unless time remains | Only scope | Soon | Open |
@@ -321,7 +322,7 @@ Owners come from the README and #57. Please correct anything that has changed. I
 `[Proposed]` A suggested order, not an approved plan. Step 8 includes database persistence (#158); real authentication remains post-V1. Steps 6 and 9 use the V1 hosting decision: Vercel and Render.
 
 1. **Agree on the contract.** Review `API_CONTRACT.md`, settle decisions 1 and 2, and get Yazmyrat's confirmation so #27 can close. Yazmyrat's confirmation is done.
-2. **Clear the review queue.** PRs #50, #51, #53, #54, #55, #59, #60, #61, and #62 are merged. Backend calendar export remains under review in PR #160.
+2. **Clear the review queue.** PRs #50, #51, #53, #54, #55, #59, #60, #61, and #62 are merged. Backend calendar export is complete and merged in PR #160.
 3. **Make the data canonical.** Apply the confirmed format and add validation (#29).
 4. **Serve the shared data — completed.** Backend routes use shared club and event data, with updated endpoint tests (PRs #122, #123, #128, #129).
 5. **Connect the frontend to the API — completed.** Frontend data loading uses the backend API (PRs #116, #120).
@@ -331,4 +332,6 @@ Owners come from the README and #57. Please correct anything that has changed. I
 9. **Finish production setup.** Restricted CORS, health checks, and error logging. `[Post-V1]` Automated deployment.
 10. **Replace sample data and run the final test.** Bring in real or refreshed data, run the complete demo test (#35), and prepare the demo (#5).
 
-**What can proceed in parallel now:** Documentation synchronization (#136) for merged features. Personalized testing (#72) follows completion of #113 and #114.
+**What can proceed in parallel now:** Documentation synchronization (#136) for merged features. The Following feed (#113) is complete. Personalized testing (#72) remains blocked by #114.
+
+**Verified CI baseline (PR #154):** The final pull-request CI run at `c7b80af`, subsequently merged into main at `3d45e50`, passed 115 backend tests with 98% coverage and 160 frontend tests with 93.60% statements, 88.77% branches, 95.71% functions, and 95.17% lines. All coverage gates and the frontend production build passed. These results match local verification. [CI evidence](https://github.com/TanzinaS/clubsync-csc456/pull/154/checks).

@@ -139,7 +139,7 @@ class TestDataValidation(unittest.TestCase):
                     f"{timestamp.utcoffset()}, expected {expected_offset}"
                 )
 
-        def test_event_end_time_is_after_start_time(self):
+    def test_event_end_time_is_after_start_time(self):
         for event in self.events:
             start_time = datetime.fromisoformat(
                 event["start_time"].replace("Z", "+00:00")

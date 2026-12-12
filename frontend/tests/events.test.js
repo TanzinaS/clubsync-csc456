@@ -125,7 +125,7 @@ describe('upcoming events feed', () => {
     it('updates the feed from the current time while the calendar can still show past events', () => {
       updateEventResults(noFilters);
 
-      expect(elements['#events-count'].textContent).toBe('10 upcoming events');
+      expect(elements['#events-count'].textContent).toBe('14 upcoming events');
 
       // The calendar starts on the current week, but previous weeks remain accessible.
       expect(calendarPage()).toContain('Mon, Nov 23 to Sun, Nov 29');

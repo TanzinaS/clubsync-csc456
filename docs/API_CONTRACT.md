@@ -58,7 +58,7 @@ These decisions set the scope of V1, the first working, deployed release. They a
 - A clear JSON `500` error when data cannot be loaded: `{ "error": "Data unavailable" }`.
 
 **Calendar**
-- Keep the existing frontend `.ics` export (`calendarFile()`). Backend calendar export (#56, #23) is deferred.
+- Keep the existing frontend `.ics` export (`calendarFile()`). Backend calendar export is implemented separately under #23.
 
 **Deployment**
 - Vercel for the frontend and Render for the Flask backend.
@@ -80,7 +80,7 @@ These decisions set the scope of V1, the first working, deployed release. They a
 - Individual user accounts and account-specific persistence.
 - Backend `category` and `from`/`to` filters.
 - `GET /api/clubs/{id}`.
-- Backend calendar export.
+- Backend calendar export was originally deferred but is now implemented under #23.
 - Automated deployment.
 - Other features not needed for the first working release.
 
@@ -274,7 +274,7 @@ Notes:
 | GET | `/api/events` | No | `[Partial]` 3 in-memory events, upcoming only, `club_id` filter works |
 | GET | `/api/events/{id}` | No | `[Partial]` Works, on the 3 in-memory events |
 | GET | `/api/events/personalized` | **Yes** | `[Partial]` Demo user, old shape, upcoming only |
-| GET | `/api/events/{id}/calendar` | No | `[Post-V1]` Deferred, in PR #56 (see 4.12) |
+| GET | `/api/events/{id}/calendar` | No | Calendar export implemented under #23 (see 4.12) |
 | GET | `/api/clubs` | No | `[Partial]` 3 in-memory clubs, no filter |
 | GET | `/api/clubs/{id}` | No | `[Post-V1]` Missing |
 | POST | `/api/clubs/{id}/follow` | **Yes** | `[Partial]` Demo user, clubs 1 to 3 only |
@@ -519,11 +519,20 @@ These errors are not current behavior. `main` ignores `category` today and canno
 
 `[On main]` **200:** `{ "status": "ok", "service": "ClubSync Backend" }`. No change needed.
 
-### 4.12 GET /api/events/{id}/calendar (optional)
+### 4.12 GET /api/events/{id}/calendar
 
-`[Post-V1]` **Deferred. Not on `main`.** Tracked by #23 and PR #56, which has changes requested and now conflicts with `main`. If kept: **200** returns `text/calendar` with `Content-Disposition: attachment; filename="event_{id}.ics"`, and **404** returns `{ "error": "Event not found" }`.
+Implemented for the final submission under Issue #23.
 
-`[On main]` The frontend already generates `.ics` files itself with `calendarFile()`, and V1 uses that (section 7, decision 6).
+- **200** returns an iCalendar (.ics) file with Content-Type `text/calendar`.
+- Content-Disposition: `attachment; filename="event_{id}.ics"`.
+- Includes the event title, description, location, start time, and end time.
+- Timestamps are converted to UTC while preserving the correct New York event time.
+- **404** returns `{ "error": "Event not found" }` for an unknown event ID.
+- **500** returns `{ "error": "Data unavailable" }` if shared data cannot be loaded.
+
+The endpoint uses the shared `get_event()` service.
+
+The existing frontend `calendarFile()` functionality remains unchanged.
 
 ## 5. Proposed rollout: demo user first, real accounts second
 
@@ -578,7 +587,7 @@ These are the choices this draft proposes where the repo does not settle the que
 | 3 | Event response | Flat, joined by `club_id` | Matches the file exactly | Embed `club`. This creates a second event shape. | **Confirmed.** V1 events are flat records. The club is not embedded. |
 | 4 | Token transport | Bearer token in the `Authorization` header, if real accounts are approved | Works across origins whichever hosts are chosen, with no cookie or CSRF setup | HttpOnly session cookie. Safer against XSS, but needs same-site hosting or cross-site cookie and CSRF setup. | Post-V1 |
 | 5 | Follow routes | Keep `POST .../follow` and `POST .../unfollow` | Already on `main` and tested | `POST` and `DELETE` on one route. More conventional, but requires a rewrite. | **Confirmed.** V1 keeps the existing paths. |
-| 6 | `.ics` export | Keep `calendarFile()` for the current button, and treat the backend endpoint as optional | The frontend version already works and folds long lines | Finish #56 and switch the button to the API | **Confirmed.** Backend export is post-V1. |
+| 6 | `.ics` export | Keep `calendarFile()` for the current button | The frontend version already works and folds long lines | Backend export available separately through #23 | **Confirmed.** Both export methods are supported. |
 | 7 | Sign-up restriction | Any valid email, if real accounts are approved | Keeps testing and demos simple | CCNY email addresses only | Post-V1 |
 | 8 | `category=All` | Treated as no filter on list endpoints; the frontend should still omit it | Avoids an error if the UI value reaches the API | Return `400` and require the frontend to omit it | Post-V1, with the `category` filter |
 | 9 | Error bodies | The status codes and messages in section 2. Where `main` differs, these are proposals, not current behavior. | One JSON error format everywhere, and consistent with the JSON errors `main` already returns | Return `400` for non-integer path IDs | **Confirmed** for V1 |
@@ -605,7 +614,7 @@ Checked by running the app on `main` at `5531d16`. Checked items reflect the ori
 - [ ] `[V1]` Sort events by `start_time` as an instant. *SShrestha57*
 - [ ] Make `/api/events/personalized` use `start_time` and the same data source, including past events. *sarindashrestha7-max*
 - [ ] `[Post-V1]` Add the same filters to `/api/events/personalized`. *sarindashrestha7-max*
-- [ ] `[Post-V1]` `GET /api/events/{id}/calendar` is deferred. PR #56 has changes requested and conflicts with `main`. *sarindashrestha7-max*
+- [ ] Implement `GET /api/events/{id}/calendar` under #23. Reuses the previous work from PR #56. *sarindashrestha7-max*
 
 ### Clubs
 

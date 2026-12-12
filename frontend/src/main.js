@@ -6,6 +6,7 @@ import { calendarFile } from './services/directory.js';
 import { logo, eventDetail, loadingState, loadError, syncFollowButtons, LOADING_MESSAGE, SLOW_LOADING_MESSAGE } from './components/ui.js';
 import { loadFollows, onFollowChange, toggleFollow } from './services/follows.js';
 import { withRetry } from './services/retry.js';
+import { siteFooter } from './components/footer.js';
 import { homePage } from './pages/home.js';
 import { eventsPage, eventFilters, updateEventResults } from './pages/events.js';
 import { clubsPage, updateClubResults } from './pages/clubs.js';
@@ -173,6 +174,8 @@ async function loadAndRender() {
 
 function start() {
   renderHeader(route()[0]);
+  // The footer is the same on every route, so it is added once, outside the part render() replaces.
+  main.insertAdjacentHTML('afterend', siteFooter());
   // Until the directory loads, only the nav follows the URL. render() picks up the route afterwards.
   window.addEventListener('hashchange', () => {
     if (!loaded) { renderHeader(route()[0]); return; }

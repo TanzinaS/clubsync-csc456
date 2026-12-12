@@ -4,7 +4,7 @@
 
 **Issue #27:** Yazmyrat, the data owner and [#27](https://github.com/TanzinaS/clubsync-csc456/issues/27)'s assignee, approved this format in his review of this PR, with one clarification: Baking Club (club 3) keeps its existing `Culinary arts` category (section 3.2).
 
-**Based on:** `main` at `5531d16`, open PRs, and issues, as of 2026-11-05.
+**Based on:** `main` at `3d45e50`, merged PRs, and open issues, as of 2026-12-12.
 
 **Related:** [PROJECT_SPEC.md](PROJECT_SPEC.md) covers the wider project, roles, and sequence.
 
@@ -94,7 +94,7 @@ These decisions set the scope of V1, the first working, deployed release. They a
 
 V1 needs no data change: no field is renamed, and neither file changes. `[Post-V1]` A proposed migration would change the `category` value of 9 clubs (section 3.2).
 
-**Today:** the frontend reads the JSON files directly, while the API serves 3 clubs and 3 events from separate in-memory records in a different shape.
+**Today:** the frontend loads clubs and events from the API, which serves the shared data format (PRs #122, #123, #120).
 
 ## 2. Conventions
 
@@ -132,14 +132,14 @@ These apply to every endpoint where the case can occur. **`[V1]` This table is t
 
 | Case | Example | Status | Proposed body | On `main` today |
 |---|---|---|---|---|
-| Non-integer ID in the path | `GET /api/clubs/abc`, `POST /api/clubs/abc/follow`, `GET /api/events/abc` | `404` | `{ "error": "Not found" }` | `[Partial]` Returns `404` with an HTML body |
+| Non-integer ID in the path | `GET /api/clubs/abc`, `POST /api/clubs/abc/follow`, `GET /api/events/abc` | `404` | `{ "error": "Not found" }` | `[On main]` (PR #124) |
 | Non-integer `club_id` in the query | `GET /api/events?club_id=abc` | `400` | `{ "error": "Invalid club_id" }` | `[On main]` |
 | Integer ID with no matching club | `POST /api/clubs/999/follow` | `404` | `{ "error": "Club not found" }` | `[On main]` |
 | Integer ID with no matching event | `GET /api/events/999` | `404` | `{ "error": "Event not found" }` | `[On main]` |
-| Data cannot be loaded, such as a loader raising an error or an unreachable database | Any endpoint that reads clubs or events | `500` | `{ "error": "Data unavailable" }` | Database-backed club and event loaders handle database errors in #158 |
-| Any other unexpected server failure | Any endpoint | `500` | `{ "error": "Internal server error" }` | Not on `main`. Flask's default HTML `500` today |
-| Unknown route | `GET /api/does-not-exist` | `404` | `{ "error": "Not found" }` | `[Partial]` Returns `404` with an HTML body |
-| Wrong method | `DELETE /api/clubs/1/follow` | `405` | `{ "error": "Method not allowed" }` | `[Partial]` Returns `405` with an HTML body |
+| Data cannot be loaded, such as a loader raising an error or an unreachable database | Any endpoint that reads clubs or events | `500` | `{ "error": "Data unavailable" }` | `[On main]` (PR #124; database integration PR #161) |
+| Any other unexpected server failure | Any endpoint | `500` | `{ "error": "Internal server error" }` | `[On main]` (PR #124) |
+| Unknown route | `GET /api/does-not-exist` | `404` | `{ "error": "Not found" }` | `[On main]` (PR #124) |
+| Wrong method | `DELETE /api/clubs/1/follow` | `405` | `{ "error": "Method not allowed" }` | `[On main]` (PR #124) |
 
 Non-integer path IDs return `404` because Flask's `<int:...>` routes do not match them, so the request never reaches the endpoint.
 
@@ -155,7 +155,7 @@ Non-integer path IDs return `404` because Flask's `<int:...>` routes do not matc
 "Tech" | "Cultural" | "Arts" | "Academic" | "Sports" | "Faith" | "Social" | "Community Service" | "Other"
 ```
 
-**Today:** the frontend uses this list for display. The event `tags` in `sample_events.json` already follow it, but only 4 of the 14 clubs do. The API has no category data.
+**Today:** the frontend uses this list for display. The event `tags` in `sample_events.json` already follow it, but only 4 of the 14 clubs do. The API returns the original club categories and event tags (PRs #122, #123).
 
 `All` is not a category. It is a frontend "no filter" selection, handled as described in sections 4.1 and 4.4.
 
@@ -169,7 +169,7 @@ Non-integer path IDs return `404` because Flask's `<int:...>` routes do not matc
 | `description` | string | Non-empty |
 | `contact_email` | string | Email address |
 
-**Today:** these five fields exist in `sample_clubs.json`. The API's in-memory clubs have only `id`, `name`, and `description`.
+**Today:** these five fields exist in `sample_clubs.json`. The API returns all five fields (PR #122).
 
 > **Post-V1 example, not the V1 response:** `category` below is `"Tech"` after the proposed migration. In V1 the API returns `"Engineering"`, the value in `sample_clubs.json`.
 
@@ -213,7 +213,7 @@ Clubs 11 to 14 already use values from the list.
 | `location` | string | Non-empty |
 | `tags` | string[] | At least one item. `tags[0]` must be a Category and is the event's category. Any later items are free-form. |
 
-**Today:** these fields exist in `sample_events.json`, and this example is an unchanged row from that file. The API's in-memory events instead have `id`, `club_id`, `title`, `date`, `location`, and `description`.
+**Today:** these fields exist in `sample_events.json`, and this example is an unchanged row from that file. The API returns the shared event format (PR #123).
 
 ```json
 {
@@ -245,7 +245,7 @@ Notes:
 | `email` | string | `[Post-V1]` Unique, stored in lowercase |
 | `followed_clubs` | integer[] | Club IDs with no duplicates. Order has no meaning. Empty when none are followed. |
 
-> **Post-V1 example, not the V1 response:** `email` is not part of V1, and `main` only accepts follows for clubs 1 to 3 today.
+> **Post-V1 example, not the V1 response:** `email` is not part of V1, and V1 supports follows for all 14 clubs (PR #128).
 
 ```json
 {
@@ -271,22 +271,22 @@ Notes:
 
 | Method | Path | Auth | On `main` today |
 |---|---|---|---|
-| GET | `/api/events` | No | `[Partial]` 3 in-memory events, upcoming only, `club_id` filter works |
-| GET | `/api/events/{id}` | No | `[Partial]` Works, on the 3 in-memory events |
-| GET | `/api/events/personalized` | **Yes** | `[Partial]` Demo user, old shape, upcoming only |
-| GET | `/api/events/{id}/calendar` | No | Calendar export implemented under #23 (see 4.12) |
-| GET | `/api/clubs` | No | `[Partial]` 3 in-memory clubs, no filter |
+| GET | `/api/events` | No | `[On main]` All shared events, including past events, sorted by start time (PR #123) |
+| GET | `/api/events/{id}` | No | `[On main]` Returns events in the shared data format (PR #123) |
+| GET | `/api/events/personalized` | **Yes** | `[On main]` Shared demo user, including past events (PR #129) |
+| GET | `/api/events/{id}/calendar` | No | `[On main]` Calendar export implemented under #23 (PR #160; see 4.12) |
+| GET | `/api/clubs` | No | `[On main]` All 14 shared clubs (PR #122) |
 | GET | `/api/clubs/{id}` | No | `[Post-V1]` Missing |
-| POST | `/api/clubs/{id}/follow` | **Yes** | `[Partial]` Demo user, clubs 1 to 3 only |
-| POST | `/api/clubs/{id}/unfollow` | **Yes** | `[Partial]` Demo user, clubs 1 to 3 only |
+| POST | `/api/clubs/{id}/follow` | **Yes** | `[On main]` Demo user, all 14 clubs (PR #128) |
+| POST | `/api/clubs/{id}/unfollow` | **Yes** | `[On main]` Demo user, all 14 clubs (PR #128) |
 | POST | `/api/auth/signup` | No | `[Post-V1]` Missing |
 | POST | `/api/auth/login` | No | `[Post-V1]` Missing |
-| GET | `/api/me` | **Yes** | `[V1]` Missing |
+| GET | `/api/me` | **Yes** | `[On main]` Implemented (PR #101) |
 | GET | `/api/health` | No | `[On main]` |
 
 ### 4.1 GET /api/events
 
-**On `main` today:** returns the 3 in-memory events dated today or later, in the old shape. `club_id` works. `category`, `from`, and `to` are silently ignored.
+**On `main` today:** returns all shared events, including past events, sorted by start time. The `club_id` filter works. `category`, `from`, and `to` remain unsupported (PR #123).
 
 **`[V1]`:** returns all matching events, **including past ones**, because the calendar needs earlier weeks (#57). Sorted by `start_time` as an instant, then by `id`. The sample file is not fully in time order (event 12 starts before event 11), so the backend must sort.
 
@@ -329,18 +329,18 @@ Example: `GET /api/events?club_id=6&category=Tech`
 
 ### 4.2 GET /api/events/{id}
 
-**On `main` today:** works for the 3 in-memory events, in the old shape with `date`.
+**On `main` today:** returns individual events in the shared data format (PR #123).
 
 **`[V1]`:** **200** returns one Event (section 3.3). The club is not embedded. Join on `club_id`, or, post-V1, call `GET /api/clubs/{id}`.
 
 | Status | Body | When | On `main` today |
 |---|---|---|---|
 | `404` | `{ "error": "Event not found" }` | No event has this ID | `[On main]` |
-| `404` | `{ "error": "Not found" }` | The ID is not an integer | `[Partial]` Returns `404`. JSON body is proposed; it is HTML today. |
+| `404` | `{ "error": "Not found" }` | The ID is not an integer | `[On main]` (PR #124) |
 
 ### 4.3 GET /api/events/personalized
 
-**On `main` today:** returns upcoming in-memory events for the shared demo user's followed clubs. No token is needed, and no query params are read.
+**On `main` today:** returns events, including past events, from the shared demo user's followed clubs. No token is needed (PR #129).
 
 **`[V1]`:** no token, using the shared demo user. Returns every event from the clubs the user follows, **including past ones**, from the same data and in the same order and shape as `GET /api/events`.
 
@@ -361,7 +361,7 @@ Example: `GET /api/events?club_id=6&category=Tech`
 
 ### 4.4 GET /api/clubs
 
-**On `main` today:** returns all 3 in-memory clubs. Query params are ignored, so `?category=All` also returns all 3.
+**On `main` today:** returns all 14 shared clubs, sorted by ID. Query parameters are ignored (PR #122).
 
 **`[V1]`:** returns all 14 clubs from the shared data, sorted by `id`, with `category` values unchanged.
 
@@ -400,7 +400,7 @@ These errors are not current behavior. `main` ignores `category` today and canno
 
 ### 4.5 GET /api/clubs/{id}
 
-**On `main` today:** this route does not exist. Every request returns an HTML `404`.
+**On `main` today:** this route does not exist. Requests return a JSON `404` with `{ "error": "Not found" }` (PR #124).
 
 **`[Post-V1]`:** **200** returns one Club (section 3.2). A club page gets its events from `GET /api/events?club_id={id}`.
 
@@ -414,7 +414,7 @@ These errors are not current behavior. `main` ignores `category` today and canno
 
 ### 4.6 POST /api/clubs/{id}/follow
 
-**On `main` today:** works without a token for one shared demo user, and only for clubs 1 to 3. Follows are lost on restart.
+**On `main` today:** works without a token for one shared demo user and supports all 14 clubs (PR #128). Follows persist across restarts (PR #161).
 
 **`[V1]`:** no token, using the shared demo user. Works for all 14 shared clubs. No request body. Safe to repeat: following a club twice does not create a duplicate.
 
@@ -426,11 +426,11 @@ These errors are not current behavior. `main` ignores `category` today and canno
 |---|---|---|---|
 | `401` | `{ "error": "Authentication required" }` | Token missing, invalid, or expired | `[Post-V1]` |
 | `404` | `{ "error": "Club not found" }` | No club has this ID | `[On main]` |
-| `404` | `{ "error": "Not found" }` | The ID is not an integer | `[Partial]` Returns `404`. JSON body is proposed; it is HTML today. |
+| `404` | `{ "error": "Not found" }` | The ID is not an integer | `[On main]` (PR #124) |
 
 ### 4.7 POST /api/clubs/{id}/unfollow
 
-**On `main` today:** same limits as follow.
+**On `main` today:** supports unfollowing all 14 shared clubs (PR #128).
 
 **`[V1]`:** no token, using the shared demo user. Works for all 14 shared clubs. No request body. Safe to repeat: unfollowing a club the user does not follow still returns `200`.
 
@@ -503,7 +503,7 @@ These errors are not current behavior. `main` ignores `category` today and canno
 
 ### 4.10 GET /api/me
 
-`[V1]` **Not built yet.** Requested in #57 so that followed clubs survive a page refresh (#58). #57 does not name a path; `/api/me` is the confirmed V1 path.
+`[On main]` Implemented in PR #101. Requested in #57 so that followed clubs survive a page refresh (#58). #57 does not name a path; `/api/me` is the confirmed V1 path.
 
 **`[V1]`:** no token. Returns the shared demo user. The frontend uses it to get the current followed clubs.
 
@@ -550,7 +550,7 @@ The existing frontend `calendarFile()` functionality remains unchanged.
 
 ### Shared data loaders (#55)
 
-`[On main]` **PR #55 is merged.** `load_sample_clubs()` and `load_sample_events()` are in `backend/services/sample_data.py`, with tests in `tests/backend/test_sample_data.py`. Issue #158 retains these loader interfaces but reads records from the database instead of JSON files.
+`[On main]` **PR #55 is merged.** `load_sample_clubs()` and `load_sample_events()` are in `backend/services/sample_data.py`, with tests in `tests/backend/test_sample_data.py`. The club and event endpoints use the shared loaders (PRs #122, #123, #128, #129). Issue #158 retains these loader interfaces but reads records from the database instead of JSON files (PR #161).
 
 `[V1]` The loaders become the single source of club and event data. The expected use is:
 
@@ -583,7 +583,7 @@ These are the choices this draft proposes where the repo does not settle the que
 | # | Decision | Proposed | Why | Main alternative | V1 outcome |
 |---|---|---|---|---|---|
 | 1 | Category values | Migrate 9 club values to the closed list. Club 3 keeps `Culinary arts`. | One set of values, and no translation layer on either side | Keep free-text values and copy the alias table into the backend | **Not for V1.** Values stay unchanged; the frontend keeps its mapping. Migration is post-V1. |
-| 2 | Past events | `/api/events` includes them; `from` and `to` narrow the range | The calendar needs earlier weeks, and #57 asks for this | Upcoming only by default, as on `main`. Breaks the calendar's earlier weeks. | **Confirmed.** `from` and `to` are post-V1. |
+| 2 | Past events | `/api/events` includes them; `from` and `to` narrow the range | The calendar needs earlier weeks, and #57 asks for this | Upcoming only by default, as in the original implementation. Breaks the calendar's earlier weeks. | **Confirmed.** `from` and `to` are post-V1. |
 | 3 | Event response | Flat, joined by `club_id` | Matches the file exactly | Embed `club`. This creates a second event shape. | **Confirmed.** V1 events are flat records. The club is not embedded. |
 | 4 | Token transport | Bearer token in the `Authorization` header, if real accounts are approved | Works across origins whichever hosts are chosen, with no cookie or CSRF setup | HttpOnly session cookie. Safer against XSS, but needs same-site hosting or cross-site cookie and CSRF setup. | Post-V1 |
 | 5 | Follow routes | Keep `POST .../follow` and `POST .../unfollow` | Already on `main` and tested | `POST` and `DELETE` on one route. More conventional, but requires a rewrite. | **Confirmed.** V1 keeps the existing paths. |
@@ -594,38 +594,38 @@ These are the choices this draft proposes where the repo does not settle the que
 
 ## 8. Gap checklist: contract vs. what the backend serves today
 
-Checked by running the app on `main` at `5531d16`. Checked items reflect the original main-branch snapshot, except for database items updated by #158. Unchecked items reflect the original snapshot and may require a separate status update. Items tagged `[Post-V1]` are not required for V1. Other unchecked items are V1 work. Owners follow the checklist in #57 where it assigns them; the others are suggestions.
+Status reviewed against `main` at `3d45e50` on 2026-12-12 using merged PRs and implementation evidence. Checked items reflect completed work; unchecked items identify remaining work. Items tagged `[Post-V1]` are not required for V1. Other unchecked items are V1 work. Owners follow the checklist in #57 where it assigns them; the others are suggestions.
 
 ### Data
 
-- [x] Confirm the club and event format for #27. Approved in Yazmyrat's review of this PR, with club 3 keeping `Culinary arts`. *Yazmyrat*
+- [x] Confirm the club and event format for #27. Approved in Yazmyrat's review of PR [#63](https://github.com/TanzinaS/clubsync-csc456/pull/63), with club 3 keeping `Culinary arts`. *Yazmyrat*
 - [ ] `[Post-V1]` Migrate 9 club `category` values (section 3.2). Club 3 keeps `Culinary arts`. Not part of V1. *Yazmyrat*
-- [x] Loaders merged in #55, in `backend/services/sample_data.py`, with tests. No endpoint uses them yet. *Yazmyrat*
-- [ ] Validate clubs and events against the agreed format, #29. *Yazmyrat, QA*
+- [x] Loaders merged in [#55](https://github.com/TanzinaS/clubsync-csc456/pull/55), in `backend/services/sample_data.py`, with tests. The club and event endpoints use the shared loaders (PRs [#122](https://github.com/TanzinaS/clubsync-csc456/pull/122), [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123), [#128](https://github.com/TanzinaS/clubsync-csc456/pull/128), [#129](https://github.com/TanzinaS/clubsync-csc456/pull/129)). *Yazmyrat*
+- [x] Validate clubs and events against the agreed format, [#29](https://github.com/TanzinaS/clubsync-csc456/issues/29). *Yazmyrat, QA* (PR [#154](https://github.com/TanzinaS/clubsync-csc456/pull/154); 9 validation tests passed locally.)
 
 ### Events
 
-- [x] `GET /api/events/{id}` route, with a JSON `404` for an unknown ID (merged in #59).
-- [x] `club_id` filter, with `400` for a non-integer value (merged in #59).
-- [ ] `GET /api/events` serves all 12 events in the sample data format. Today: 3 in-memory events with `date` and no `start_time`, `end_time`, or `tags`. *SShrestha57*
-- [ ] `GET /api/events/{id}` serves the sample data format. Today: the same 3 in-memory events. *SShrestha57*
-- [ ] Stop hiding past events by default. *SShrestha57*
+- [x] `GET /api/events/{id}` route, with a JSON `404` for an unknown ID (merged in [#59](https://github.com/TanzinaS/clubsync-csc456/pull/59)).
+- [x] `club_id` filter, with `400` for a non-integer value (merged in [#59](https://github.com/TanzinaS/clubsync-csc456/pull/59)).
+- [x] `GET /api/events` serves all shared events in the sample data format. (PR [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123)) *SShrestha57*
+- [x] `GET /api/events/{id}` serves the sample data format. (PR [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123)) *SShrestha57*
+- [x] Stop hiding past events by default. (PR [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123)) *SShrestha57*
 - [ ] `[Post-V1]` Add `category`, `from`, and `to` filtering. Not started. Today these params are silently ignored. *SShrestha57*
-- [ ] `[V1]` Sort events by `start_time` as an instant. *SShrestha57*
-- [ ] Make `/api/events/personalized` use `start_time` and the same data source, including past events. *sarindashrestha7-max*
+- [x] `[V1]` Sort events by `start_time` as an instant. (PR [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123)) *SShrestha57*
+- [x] Make `/api/events/personalized` use `start_time` and the same data source, including past events. (PR [#129](https://github.com/TanzinaS/clubsync-csc456/pull/129)) *sarindashrestha7-max*
 - [ ] `[Post-V1]` Add the same filters to `/api/events/personalized`. *sarindashrestha7-max*
-- [ ] Implement `GET /api/events/{id}/calendar` under #23. Reuses the previous work from PR #56. *sarindashrestha7-max*
+- [x] Implement `GET /api/events/{id}/calendar` under #23. Reuses the previous work from PR #56. (PR [#160](https://github.com/TanzinaS/clubsync-csc456/pull/160)) *sarindashrestha7-max*
 
 ### Clubs
 
-- [ ] `GET /api/clubs` serves all 14 clubs in the sample data format. Today: 3 in-memory clubs with no `category` or `contact_email`. *SShrestha57*
+- [x] `GET /api/clubs` serves all 14 clubs in the sample data format. (PR [#122](https://github.com/TanzinaS/clubsync-csc456/pull/122)) *SShrestha57*
 - [ ] `[Post-V1]` Add `category` filtering, including `category=All`. *SShrestha57*
 - [ ] `[Post-V1]` Add `GET /api/clubs/{id}`. Missing today. *Owner needed*
-- [ ] Make follow and unfollow accept all 14 clubs. Today: anything other than clubs 1 to 3 returns `404`. *sarindashrestha7-max*
+- [x] Make follow and unfollow accept all 14 clubs. (PR [#128](https://github.com/TanzinaS/clubsync-csc456/pull/128)) *sarindashrestha7-max*
 
 ### Users and follows
 
-- [ ] Add the current-user endpoint, `GET /api/me`, returning `id`, `name`, and `followed_clubs`. Missing today. *sarindashrestha7-max*
+- [x] Add `GET /api/me`, returning `id`, `name`, and `followed_clubs`. (PR [#101](https://github.com/TanzinaS/clubsync-csc456/pull/101)) *sarindashrestha7-max*
 - [ ] `[Post-V1]` Add `email` to the user response. *Owner needed*
 - [x] `[V1]` Use SQLAlchemy database storage with `clubs`, `events`, `users`, and `follows` tables. PostgreSQL is the selected database; SQLite is the default for local development and isolated tests. Production hosting is tracked in #159.
 - [x] `[V1]` Persist the shared demo user's follows in the database. Follows survive application restarts and duplicate follows are prevented. Real individual user accounts remain Post-V1.
@@ -641,22 +641,27 @@ Checked by running the app on `main` at `5531d16`. Checked items reflect the ori
 
 ### Across the API
 
-- [ ] `[V1]` Return JSON for all errors. Today unknown routes, non-integer path IDs (`404`), and wrong methods (`405`) return HTML. *Owner needed*
-- [ ] `[V1]` Return `500` with `{ "error": "Data unavailable" }` when data cannot be loaded. *Owner needed*
-- [ ] `[V1]` Restrict CORS to the deployed frontend's origin in production. Today `CORS(app)` allows every origin. *Backend, DevOps*
+- [x] `[V1]` Return JSON for all errors. (PR [#124](https://github.com/TanzinaS/clubsync-csc456/pull/124)) *Owner needed*
+- [x] `[V1]` Return `500` with `{ "error": "Data unavailable" }` when data cannot be loaded. (PR [#124](https://github.com/TanzinaS/clubsync-csc456/pull/124)) *Owner needed*
+- [x] `[V1]` Configure restricted CORS using `FRONTEND_ORIGIN`. (PR [#126](https://github.com/TanzinaS/clubsync-csc456/pull/126)) *Backend, DevOps*
 
 ### Tests
 
-- [x] Test discovery in subfolders, backend coverage reporting in CI, and the club, follow, startup, and loader tests are merged (#50, #51, #54, #55, #60, #62). 18 backend tests pass on `main`.
-- [ ] `tests/test_backend_server.py` expects 3 clubs and 3 events with old titles and checks `date`, so it must change when the data does. Those IDs also change meaning: club 1 is Computer Science Club in memory but Math Wizards in the JSON. *Backend, QA*
-- [ ] Open PR #61 asserts `date` and that past events are hidden. That is correct today, but it needs updating, because decision 2 is confirmed for V1. *QA*
-- [ ] Optional for V1: add contract tests that check each endpoint's response against section 3. V1 endpoints still need automated tests. *QA*
+- [x] Backend test discovery, endpoint tests, and CI coverage reporting are implemented ([#50](https://github.com/TanzinaS/clubsync-csc456/pull/50), [#51](https://github.com/TanzinaS/clubsync-csc456/pull/51), [#54](https://github.com/TanzinaS/clubsync-csc456/pull/54), [#55](https://github.com/TanzinaS/clubsync-csc456/pull/55), [#60](https://github.com/TanzinaS/clubsync-csc456/pull/60), [#62](https://github.com/TanzinaS/clubsync-csc456/pull/62)). Merged PR [#157](https://github.com/TanzinaS/clubsync-csc456/pull/157) recorded 82 passing backend tests and 97% coverage. Local verification against main at `3d45e50` on 2026-12-12 passed all 115 backend tests with 98% coverage.
+- [x] Backend server tests updated for the shared club and event formats (PRs [#122](https://github.com/TanzinaS/clubsync-csc456/pull/122), [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123), [#128](https://github.com/TanzinaS/clubsync-csc456/pull/128)).
+- [x] Event endpoint tests updated for the V1 contract, including past events and timestamp fields (PRs [#61](https://github.com/TanzinaS/clubsync-csc456/pull/61), [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123), [#129](https://github.com/TanzinaS/clubsync-csc456/pull/129)).
+- [x] V1 API contract tests implemented ([PR #149](https://github.com/TanzinaS/clubsync-csc456/pull/149)).
 
 ### Frontend (once the API matches)
 
-- [ ] Make `frontend/src/services/data.js` load from the API. It imports the JSON at build time and `calendar.js` reads `events` on import, so startup must wait for data and handle a failed request. *Denisa*
-- [ ] `[V1]` Read the API address from `VITE_API_BASE_URL`. *Denisa*
-- [ ] Add follow buttons, with followed clubs loaded from `GET /api/me`, and the personalized view. *Denisa*
+- [x] Make `frontend/src/services/data.js` load from the API, with loading, error, and retry handling. (PRs [#120](https://github.com/TanzinaS/clubsync-csc456/pull/120), [#146](https://github.com/TanzinaS/clubsync-csc456/pull/146)) *Denisa*
+- [x] `[V1]` Read the API address from `VITE_API_BASE_URL`. (PR [#116](https://github.com/TanzinaS/clubsync-csc456/pull/116)) *Denisa*
+- [x] Add follow buttons and load followed clubs from `GET /api/me`. (PR [#147](https://github.com/TanzinaS/clubsync-csc456/pull/147))
+- [x] Implement the personalized data service. (PR [#150](https://github.com/TanzinaS/clubsync-csc456/pull/150))
+- [x] Complete the personalized feed UI (PR [#162](https://github.com/TanzinaS/clubsync-csc456/pull/162)). *Denisa*
+- [ ] Complete personalized calendar integration ([#114](https://github.com/TanzinaS/clubsync-csc456/issues/114)). *Denisa*
 - [ ] `[Post-V1]` Add club pages. *Denisa*
 - [ ] `[Post-V1]` Remove `categoryAliases` if the data migration is approved, except the `Culinary arts` entry that club 3 still needs. *Denisa*
 - [ ] `[Post-V1]` Add the real sign-in flow if accounts are approved. *Denisa*
+
+**Verified CI baseline (PR #154):** The final pull-request CI run at `c7b80af`, subsequently merged into main at `3d45e50`, passed 115 backend tests with 98% coverage and 160 frontend tests with 93.60% statements, 88.77% branches, 95.71% functions, and 95.17% lines. All coverage gates and the frontend production build passed. These results match local verification. [CI evidence](https://github.com/TanzinaS/clubsync-csc456/pull/154/checks).

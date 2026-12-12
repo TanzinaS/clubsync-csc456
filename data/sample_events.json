@@ -214,5 +214,53 @@
   "tags": [
     "Social"
   ]
+},
+{
+  "id": 19,
+  "club_id": 4,
+  "title": "Winter Campus Photo Walk",
+  "description": "Explore campus through a winter photography walk. Bring a camera or phone, capture seasonal scenery, & share photography tips with fellow students.",
+  "start_time": "2026-12-15T14:00:00-05:00",
+  "end_time": "2026-12-15T16:00:00-05:00",
+  "location": "Meet at Shepard Hall steps",
+  "tags": [
+    "Arts"
+  ]
+},
+{
+  "id": 20,
+  "club_id": 9,
+  "title": "Chess Finals Study Break",
+  "description": "Take a break from finals with casual chess matches, friendly competition, & board games. Players of all skill levels are welcome.",
+  "start_time": "2026-12-17T13:00:00-05:00",
+  "end_time": "2026-12-17T15:00:00-05:00",
+  "location": "NAC Student Lounge",
+  "tags": [
+    "Social"
+  ]
+},
+{
+  "id": 21,
+  "club_id": 14,
+  "title": "Winter Soccer Scrimmage",
+  "description": "Join fellow students for a friendly soccer scrimmage before winter break. Bring water, warm clothing, & comfortable shoes.",
+  "start_time": "2026-12-18T12:00:00-05:00",
+  "end_time": "2026-12-18T14:00:00-05:00",
+  "location": "South Field",
+  "tags": [
+    "Sports"
+  ]
+},
+{
+  "id": 22,
+  "club_id": 10,
+  "title": "End-of-Semester Reading Circle",
+  "description": "Share your favorite reads from the semester, exchange book recommendations, & connect with fellow readers before winter break.",
+  "start_time": "2026-12-21T13:00:00-05:00",
+  "end_time": "2026-12-21T15:00:00-05:00",
+  "location": "Cohen Library \u00b7 Room 2",
+  "tags": [
+    "Cultural"
+  ]
 }
 ]

@@ -35,11 +35,24 @@ vi.mock('../src/services/api.js', async importOriginal => {
 
 let api;
 let sampleEvents;
+let isFollowing;
 const main = () => document.querySelector('#main');
 const cards = () => [...main().querySelectorAll('#following-results .event-card')];
-const cardTitles = () => cards().map(card => card.querySelector('.event-title').textContent);
-const titlesOf = clubIds => sampleEvents.filter(event => clubIds.includes(event.club_id)).map(event => event.title).sort();
+const cardIds = () => cards().map(card => Number(card.querySelector('.event-title').dataset.event));
 const count = () => main().querySelector('#following-count').textContent;
+
+// Expectations come from the sample data, not fixed totals, so adding events does not break them.
+const upcomingOf = clubIds => sampleEvents.filter(event => clubIds.includes(event.club_id) && new Date(event.end_time) > new Date());
+const byId = (a, b) => a - b;
+
+// The feed shows every upcoming event of these clubs and nothing else, and the count line agrees.
+function expectFeedOf(clubIds) {
+  for (const id of clubIds) expect(upcomingOf([id]), `club ${id} needs an upcoming sample event`).not.toHaveLength(0);
+  const ids = cardIds();
+  expect(ids.every(id => isFollowing(sampleEvents.find(event => event.id === id).club_id))).toBe(true);
+  expect([...ids].sort(byId)).toEqual(upcomingOf(clubIds).map(event => event.id).sort(byId));
+  expect(count()).toBe(`${ids.length} upcoming event${ids.length === 1 ? '' : 's'} from clubs you follow`);
+}
 
 // Opens the Following page from another route, so every visit is a fresh page load.
 async function openFeed() {
@@ -60,6 +73,7 @@ beforeAll(async () => {
   window.location.hash = '#/clubs';
   sampleEvents = (await import('../../data/sample_events.json')).default;
   api = await import('../src/services/api.js');
+  ({ isFollowing } = await import('../src/services/follows.js'));
   await import('../src/main.js');
   await vi.waitFor(() => expect(document.querySelectorAll('.club-card')).toHaveLength(14));
 });
@@ -89,11 +103,15 @@ describe('Following feed', () => {
   });
 
   it('shows a different empty state when the followed clubs have no upcoming events', async () => {
-    // Climbers' Circle (8) and Chess Club (9) have no events in the sample data.
-    backend.followed = [8, 9];
+    // Move past the last sample event instead of relying on certain clubs having no events.
+    const lastEnd = Math.max(...sampleEvents.map(event => new Date(event.end_time).getTime()));
+    vi.setSystemTime(new Date(lastEnd + 1000));
+    backend.followed = [1, 6];
     await openFeed();
+    vi.setSystemTime(new Date('2026-11-16T09:00:00-05:00'));
     expect(main().querySelector('.empty-state h2').textContent).toBe('No upcoming events from your clubs');
     expect(main().querySelector('.empty-state a[href="#/clubs"]')).toBeNull();
+    // Zero is what this state means, so this number does not depend on the sample data.
     expect(count()).toBe('0 upcoming events from clubs you follow');
   });
 
@@ -102,30 +120,29 @@ describe('Following feed', () => {
     const calls = api.getPersonalizedEvents.mock.calls.length;
     await openFeed();
     expect(api.getPersonalizedEvents).toHaveBeenCalledTimes(calls + 1);
-    expect(cardTitles().sort()).toEqual(titlesOf([1, 6]));
+    expectFeedOf([1, 6]);
     expect(main().querySelectorAll('#following-results .timeline-day').length).toBeGreaterThan(0);
-    expect(count()).toBe('2 upcoming events from clubs you follow');
   });
 
   it('leaves out events that have already ended', async () => {
-    const robotics = sampleEvents.find(event => event.club_id === 6);
+    const [robotics] = upcomingOf([6]);
     vi.setSystemTime(new Date(new Date(robotics.end_time).getTime() + 1000));
     await openFeed();
-    expect(cardTitles()).not.toContain(robotics.title);
+    expect(cardIds()).not.toContain(robotics.id);
     vi.setSystemTime(new Date('2026-11-16T09:00:00-05:00'));
     await openFeed();
-    expect(cardTitles()).toContain(robotics.title);
+    expect(cardIds()).toContain(robotics.id);
   });
 
   it('opens event details from a feed card', async () => {
-    const robotics = sampleEvents.find(event => event.club_id === 6);
+    const [robotics] = upcomingOf([6]);
     main().querySelector(`#following-results [data-event="${robotics.id}"]`).click();
     expect(document.querySelector('#dialog-title').textContent).toBe(robotics.title);
     expect(document.querySelector('#event-dialog [data-follow="6"]').getAttribute('aria-pressed')).toBe('true');
   });
 
   it('removes an unfollowed club’s events only once the request finishes, without refetching', async () => {
-    const robotics = sampleEvents.find(event => event.club_id === 6);
+    const [robotics] = upcomingOf([6]);
     const calls = api.getPersonalizedEvents.mock.calls.length;
     let release;
     backend.hold = new Promise(resolve => { release = resolve; });
@@ -133,22 +150,21 @@ describe('Following feed', () => {
 
     // onFollowChange() has fired for the request starting, but nothing has changed yet.
     expect(api.unfollowClub).toHaveBeenCalledWith(6);
-    expect(cardTitles()).toContain(robotics.title);
+    expect(cardIds()).toContain(robotics.id);
 
     backend.hold = null;
     release();
-    await vi.waitFor(() => expect(cardTitles()).not.toContain(robotics.title));
-    expect(cardTitles()).toEqual(titlesOf([1]));
-    expect(count()).toBe('1 upcoming event from clubs you follow');
+    await vi.waitFor(() => expect(cardIds()).not.toContain(robotics.id));
+    expectFeedOf([1]);
     expect(api.getPersonalizedEvents).toHaveBeenCalledTimes(calls);
   });
 
   it('adds a newly followed club’s events from the loaded directory, without refetching', async () => {
-    const robotics = sampleEvents.find(event => event.club_id === 6);
+    const [robotics] = upcomingOf([6]);
     const calls = api.getPersonalizedEvents.mock.calls.length;
     document.querySelector('#event-dialog [data-follow="6"]').click();
-    await vi.waitFor(() => expect(cardTitles()).toContain(robotics.title));
-    expect(cardTitles().sort()).toEqual(titlesOf([1, 6]));
+    await vi.waitFor(() => expect(cardIds()).toContain(robotics.id));
+    expectFeedOf([1, 6]);
     expect(api.getPersonalizedEvents).toHaveBeenCalledTimes(calls);
   });
 
@@ -169,7 +185,7 @@ describe('Following feed', () => {
 
     backend.failFeed = false;
     main().querySelector('[data-retry-following]').click();
-    await vi.waitFor(() => expect(cardTitles()).toEqual(titlesOf([1])));
+    await vi.waitFor(() => expectFeedOf([1]));
   });
 
   it('ignores a slow earlier load when the page was opened again', async () => {
@@ -184,7 +200,7 @@ describe('Following feed', () => {
     // Open the page again. This newer load answers right away.
     backend.feedHold = null;
     await openFeed();
-    expect(cardTitles()).toEqual(titlesOf([1]));
+    expectFeedOf([1]);
 
     // The first load now fails, but it is out of date, so the feed stays as it is.
     backend.failFeed = true;
@@ -192,6 +208,6 @@ describe('Following feed', () => {
     await new Promise(resolve => setTimeout(resolve, 0));
     backend.failFeed = false;
     expect(main().querySelector('[role="alert"]')).toBeNull();
-    expect(cardTitles()).toEqual(titlesOf([1]));
+    expectFeedOf([1]);
   });
 });

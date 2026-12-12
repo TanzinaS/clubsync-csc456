@@ -2,14 +2,11 @@ import { directory } from '../services/data.js';
 import { dayKey, addDays, startOfWeek, formatDay, formatTime, minutesOfDay, weekEvents, groupByDay, escapeHTML as h } from '../services/directory.js';
 import { icon, categoryClass, timeline } from '../components/ui.js';
 
-let sampleWeek = null;
 let activeWeek = null;
-let sampleClock = true;
 
-// Call once the directory has loaded (or failed to), so the sample week comes from the API data.
-export function initCalendar(events = directory.events) {
-  sampleWeek = activeWeek = startOfWeek(dayKey(events[0]?.start_time || new Date()));
-  sampleClock = true;
+// Call once the directory has loaded (or failed to), so the calendar opens on the current week.
+export function initCalendar() {
+  activeWeek = startOfWeek(dayKey(new Date()));
 }
 
 export function changeWeek(direction) {
@@ -104,4 +101,5 @@ export function calendarPage() {
     </div>` : ''}
   </section>`;
 }
+
 

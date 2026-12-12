@@ -142,5 +142,125 @@
     "tags": [
       "Cultural"
     ]
-  }
+  },
+{
+  "id": 13,
+  "club_id": 9,
+  "title": "Chess & Board Game Night",
+  "description": "Take a break from classes & join Chess Club for an evening of friendly competition. Play casual chess games, challenge fellow students, & meet other board game enthusiasts.",
+  "start_time": "2026-11-10T16:00:00-05:00",
+  "end_time": "2026-11-10T18:00:00-05:00",
+  "location": "NAC Student Lounge",
+  "tags": [
+    "Social"
+  ]
+},
+{
+  "id": 14,
+  "club_id": 7,
+  "title": "Campus Green Cleanup",
+  "description": "Join Let it Bloom! in helping keep our campus green spaces clean & welcoming. Help collect litter, tidy garden areas, & support a cleaner campus environment. All volunteers are welcome.",
+  "start_time": "2026-11-12T12:00:00-05:00",
+  "end_time": "2026-11-12T14:00:00-05:00",
+  "location": "South Campus",
+  "tags": [
+    "Community Service"
+  ]
+},
+{
+  "id": 15,
+  "club_id": 1,
+  "title": "Finals Study Session",
+  "description": "Prepare for upcoming exams with fellow students. Work through practice problems, share study strategies, & review course material together.",
+  "start_time": "2026-12-09T13:00:00-05:00",
+  "end_time": "2026-12-09T15:00:00-05:00",
+  "location": "NAC 4/120",
+  "tags": [
+    "Academic"
+  ]
+},
+{
+  "id": 16,
+  "club_id": 6,
+  "title": "Intro to Python Workshop",
+  "description": "Learn the basics of Python programming through hands-on exercises. Beginners are welcome to attend.",
+  "start_time": "2026-12-10T15:00:00-05:00",
+  "end_time": "2026-12-10T17:00:00-05:00",
+  "location": "Marshak 418",
+  "tags": [
+    "Tech"
+  ]
+},
+{
+  "id": 17,
+  "club_id": 11,
+  "title": "Winter Cultural Celebration",
+  "description": "Celebrate the diversity of our campus through music, conversation, & cultural activities. All students are welcome.",
+  "start_time": "2026-12-11T16:00:00-05:00",
+  "end_time": "2026-12-11T18:00:00-05:00",
+  "location": "NAC Ballroom",
+  "tags": [
+    "Cultural"
+  ]
+},
+{
+  "id": 18,
+  "club_id": 3,
+  "title": "End-of-Semester Social",
+  "description": "Celebrate the end of the semester with fellow students. Enjoy refreshments, games, & a chance to connect before winter break.",
+  "start_time": "2026-12-14T14:00:00-05:00",
+  "end_time": "2026-12-14T16:00:00-05:00",
+  "location": "NAC Student Lounge",
+  "tags": [
+    "Social"
+  ]
+},
+{
+  "id": 19,
+  "club_id": 4,
+  "title": "Winter Campus Photo Walk",
+  "description": "Explore campus through a winter photography walk. Bring a camera or phone, capture seasonal scenery, & share photography tips with fellow students.",
+  "start_time": "2026-12-15T14:00:00-05:00",
+  "end_time": "2026-12-15T16:00:00-05:00",
+  "location": "Meet at Shepard Hall steps",
+  "tags": [
+    "Arts"
+  ]
+},
+{
+  "id": 20,
+  "club_id": 9,
+  "title": "Chess Finals Study Break",
+  "description": "Take a break from finals with casual chess matches, friendly competition, & board games. Players of all skill levels are welcome.",
+  "start_time": "2026-12-17T13:00:00-05:00",
+  "end_time": "2026-12-17T15:00:00-05:00",
+  "location": "NAC Student Lounge",
+  "tags": [
+    "Social"
+  ]
+},
+{
+  "id": 21,
+  "club_id": 14,
+  "title": "Winter Soccer Scrimmage",
+  "description": "Join fellow students for a friendly soccer scrimmage before winter break. Bring water, warm clothing, & comfortable shoes.",
+  "start_time": "2026-12-18T12:00:00-05:00",
+  "end_time": "2026-12-18T14:00:00-05:00",
+  "location": "South Field",
+  "tags": [
+    "Sports"
+  ]
+},
+{
+  "id": 22,
+  "club_id": 10,
+  "title": "End-of-Semester Reading Circle",
+  "description": "Share your favorite reads from the semester, exchange book recommendations, & connect with fellow readers before winter break.",
+  "start_time": "2026-12-21T13:00:00-05:00",
+  "end_time": "2026-12-21T15:00:00-05:00",
+  "location": "Cohen Library \u00b7 Room 2",
+  "tags": [
+    "Cultural"
+  ]
+}
 ]

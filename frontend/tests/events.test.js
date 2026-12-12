@@ -155,23 +155,31 @@ describe('upcoming events feed', () => {
     it('jumps from an empty week to the next upcoming event and hides the CTA when none remain', () => {
       const originalEvents = directory.events;
 
-      const pastEvent = {
-        id: 90,
-        title: 'Past event',
-        category: 'Social',
-        start_time: '2026-11-16T10:00:00-05:00',
-        end_time: '2026-11-16T11:00:00-05:00',
-        location: 'NAC',
-      };
+      const { events: testEvents } = prepareDirectory(apiData['/api/clubs'], [
+        {
+          id: 90,
+          club_id: 1,
+          title: 'Past event',
+          description: 'An event that has ended.',
+          start_time: '2026-11-16T10:00:00-05:00',
+          end_time: '2026-11-16T11:00:00-05:00',
+          location: 'NAC',
+          tags: ['Social'],
+        },
+        {
+          id: 91,
+          club_id: 1,
+          title: 'Next event',
+          description: 'An upcoming event.',
+          start_time: '2026-12-02T10:00:00-05:00',
+          end_time: '2026-12-02T11:00:00-05:00',
+          location: 'NAC',
+          tags: ['Social'],
+        },
+      ]);
 
-      const nextEvent = {
-        id: 91,
-        title: 'Next event',
-        category: 'Social',
-        start_time: '2026-12-02T10:00:00-05:00',
-        end_time: '2026-12-02T11:00:00-05:00',
-        location: 'NAC',
-      };
+      const pastEvent = testEvents.find(event => event.id === 90);
+      const nextEvent = testEvents.find(event => event.id === 91);
 
       try {
         directory.events = [pastEvent, nextEvent];

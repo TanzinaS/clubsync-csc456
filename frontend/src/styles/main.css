@@ -241,7 +241,7 @@ dialog h2 { font-size: 28px; line-height: 1.2; margin: 20px 0 17px; }
   .calendar-event span { font-size: 10px; }
   .calendar-body, .calendar-header { grid-template-columns: 49px repeat(7, minmax(0, 1fr)); }
 }
-@media (max-width: 760px) {
+@media (max-width: 780px) {
   .nav-inner { min-height: 104px; flex-direction: column; padding: 15px 18px 10px; gap: 13px; }
   .brand { font-size: 19px; }
   nav { width: 100%; justify-content: center; gap: 3px; }
@@ -313,12 +313,14 @@ dialog h2 { font-size: 28px; line-height: 1.2; margin: 20px 0 17px; }
   .hero { padding-top: 80px; }
   .hero-actions .button { padding: 12px 15px; }
   .brand-campus { font-size: 12px; }
-}
-@media (max-width: 360px) {
   nav { gap: 1px; }
   nav a { padding-inline: 8px; font-size: 13px; }
-  nav .nav-signin { padding-inline: 10px; font-size: 13px; }
+  nav .nav-signin { padding-inline: 10px; font-size: 13px; white-space: nowrap; }
   .nav-divider { margin-inline: 4px; }
+}
+@media (max-width: 360px) {
+  nav a { padding-inline: 5px; }
+  nav .nav-signin { padding-inline: 8px; }
   .hero-actions { flex-direction: column; align-items: center; }
   .hero-actions .button { width: 195px; }
 }

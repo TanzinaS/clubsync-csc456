@@ -11,6 +11,7 @@ import { homePage } from './pages/home.js';
 import { eventsPage, eventFilters, updateEventResults } from './pages/events.js';
 import { clubsPage, updateClubResults } from './pages/clubs.js';
 import { calendarPage, changeWeek, initCalendar } from './pages/calendar.js';
+import { followingPage, loadFollowingFeed, updateFollowingResults, findFeedEvent } from './pages/following.js';
 import { authPage } from './pages/auth.js';
 
 const main = document.querySelector('#main');
@@ -24,7 +25,7 @@ const route = () => (location.hash.slice(1) || '/').split('?');
 
 function renderHeader(path) {
   document.querySelector('#header').innerHTML = `<div class="nav-inner"><a class="brand" href="#/" aria-label="Campus Groups · CCNY home">${logo()}<span>Campus Groups</span><span class="brand-campus">· CCNY</span></a>
-    <nav aria-label="Main navigation">${['Events', 'Clubs', 'Calendar'].map(label => `<a href="#/${label.toLowerCase()}" ${path === '/' + label.toLowerCase() ? 'class="active" aria-current="page"' : ''}>${label}</a>`).join('')}<span class="nav-divider"></span><a class="nav-signin" href="#/signin" ${['/signin', '/signup'].includes(path) ? 'aria-current="page"' : ''}>Sign in</a></nav></div>`;
+    <nav aria-label="Main navigation">${['Events', 'Clubs', 'Following', 'Calendar'].map(label => `<a href="#/${label.toLowerCase()}" ${path === '/' + label.toLowerCase() ? 'class="active" aria-current="page"' : ''}>${label}</a>`).join('')}<span class="nav-divider"></span><a class="nav-signin" href="#/signin" ${['/signin', '/signup'].includes(path) ? 'aria-current="page"' : ''}>Sign in</a></nav></div>`;
 }
 
 function render() {
@@ -37,10 +38,11 @@ function render() {
   if (path === '/') main.innerHTML = homePage();
   else if (path === '/events') { filters = eventFilters(params); main.innerHTML = eventsPage(params); updateEventResults(filters); }
   else if (path === '/clubs') { main.innerHTML = clubsPage(); updateClubResults(); }
+  else if (path === '/following') { main.innerHTML = followingPage(); loadFollowingFeed(); }
   else if (path === '/calendar') main.innerHTML = calendarPage();
   else if (path === '/signin' || path === '/signup') main.innerHTML = authPage(path === '/signup');
   else main.innerHTML = '<section class="page empty-state"><h1>This path is a little quiet.</h1><p>Let’s find something happening on campus.</p><a class="button dark" href="#/events">Browse events</a></section>';
-  const titles = { '/': 'Campus Groups', '/events': 'Campus events', '/clubs': 'Campus clubs', '/calendar': 'This week at CCNY', '/signin': 'Sign in', '/signup': 'Sign up' };
+  const titles = { '/': 'Campus Groups', '/events': 'Campus events', '/clubs': 'Campus clubs', '/following': 'Following', '/calendar': 'This week at CCNY', '/signin': 'Sign in', '/signup': 'Sign up' };
   document.title = `${titles[path] || 'Page not found'} · CCNY`;
 }
 
@@ -65,8 +67,9 @@ async function handleFollow(button) {
   }
 }
 
-// Keeps every follow button on screen (club cards and event details) in sync with the shared state.
-onFollowChange(() => syncFollowButtons());
+// Keeps every follow button on screen (club cards and event details) in sync with the shared state,
+// and the Following feed filtered to the clubs followed right now, without refetching it.
+onFollowChange(() => { syncFollowButtons(); updateFollowingResults(); });
 
 function authNotice(google = false) {
   const message = document.querySelector('#auth-message');
@@ -82,14 +85,14 @@ document.addEventListener('click', event => {
   const target = event.target.closest('button');
   if (!target) return;
   if (target.dataset.event) {
-    const item = directory.events.find(e => e.id === Number(target.dataset.event));
+    const item = directory.events.find(e => e.id === Number(target.dataset.event)) || findFeedEvent(Number(target.dataset.event));
     dialog.innerHTML = eventDetail(item);
     dialog.showModal();
   }
   if (target.hasAttribute('data-close')) dialog.close();
   if (target.dataset.follow) handleFollow(target);
   if (target.dataset.download) {
-    const item = directory.events.find(e => e.id === Number(target.dataset.download));
+    const item = directory.events.find(e => e.id === Number(target.dataset.download)) || findFeedEvent(Number(target.dataset.download));
     const url = URL.createObjectURL(new Blob([calendarFile(item)], { type: 'text/calendar;charset=utf-8' }));
     const link = document.createElement('a');
     link.href = url; link.download = `campus-event-${item.id}.ics`; link.click();
@@ -116,6 +119,7 @@ document.addEventListener('click', event => {
   }
   if (target.hasAttribute('data-google')) authNotice(true);
   if (target.hasAttribute('data-retry-load')) loadAndRender();
+  if (target.hasAttribute('data-retry-following')) loadFollowingFeed();
 });
 
 document.addEventListener('input', event => {

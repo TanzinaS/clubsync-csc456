@@ -81,6 +81,9 @@ def create_app(database_url=None):
 
     logger.propagate = False
 
+    # Issue #159: Log database type without exposing credentials.
+    logger.info("Database initialized: %s", engine.dialect.name)
+
     app.register_blueprint(clubs_bp)
     app.register_blueprint(events_bp)
     app.register_blueprint(users_bp)

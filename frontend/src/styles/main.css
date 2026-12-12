@@ -13,7 +13,8 @@
   --soft: #eee8fa;
 }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; }
+main { flex: 1 0 auto; }
 button, input, select { font: inherit; }
 button, a, input, select { -webkit-tap-highlight-color: transparent; }
 button, a { touch-action: manipulation; }
@@ -219,6 +220,16 @@ dialog h2 { font-size: 28px; line-height: 1.2; margin: 20px 0 17px; }
 .detail-description { color: #7e7193; line-height: 1.8; margin-bottom: 25px; font-size: 15px; }
 .detail-club-link { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--violet); font-size: 13px; margin-top: 18px; }
 .detail-club-link:hover { text-decoration: underline; }
+.site-footer { background: #fcfbff; border-top: 1px solid var(--border); color: #776b9a; font-size: 14px; line-height: 1.6; }
+.footer-inner { max-width: 1248px; margin: 0 auto; padding: 40px 24px 32px; display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
+.site-footer .brand { width: fit-content; color: var(--ink); }
+.footer-about p { margin-top: 10px; }
+.site-footer h2 { margin-bottom: 10px; color: var(--ink); font-size: 14px; font-weight: 650; letter-spacing: 0; }
+.site-footer address { font-style: normal; }
+.footer-links { margin: 0; padding: 0; list-style: none; }
+.footer-links a { display: inline-block; padding: 3px 0; }
+.footer-links a:hover { color: var(--violet); text-decoration: underline; }
+.footer-legal { max-width: 1248px; margin: 0 auto; padding: 0 24px 24px; font-size: 13px; }
 @media (min-width: 1800px) { .hero { padding-top: 330px; } }
 @media (max-width: 1050px) {
   .filter-row { align-items: flex-start; flex-wrap: wrap; }
@@ -230,7 +241,7 @@ dialog h2 { font-size: 28px; line-height: 1.2; margin: 20px 0 17px; }
   .calendar-event span { font-size: 10px; }
   .calendar-body, .calendar-header { grid-template-columns: 49px repeat(7, minmax(0, 1fr)); }
 }
-@media (max-width: 760px) {
+@media (max-width: 780px) {
   .nav-inner { min-height: 104px; flex-direction: column; padding: 15px 18px 10px; gap: 13px; }
   .brand { font-size: 19px; }
   nav { width: 100%; justify-content: center; gap: 3px; }
@@ -292,6 +303,8 @@ dialog h2 { font-size: 28px; line-height: 1.2; margin: 20px 0 17px; }
   .auth-card input { font-size: 16px; }
   .auth-subtitle { margin-bottom: 29px; }
   dialog { padding: 30px 23px; }
+  .footer-inner { grid-template-columns: 1fr; gap: 26px; padding: 32px 20px 26px; }
+  .footer-legal { padding: 0 20px 24px; }
 }
 @media (max-width: 480px) {
   .club-grid { grid-template-columns: 1fr; }
@@ -300,12 +313,14 @@ dialog h2 { font-size: 28px; line-height: 1.2; margin: 20px 0 17px; }
   .hero { padding-top: 80px; }
   .hero-actions .button { padding: 12px 15px; }
   .brand-campus { font-size: 12px; }
-}
-@media (max-width: 360px) {
   nav { gap: 1px; }
   nav a { padding-inline: 8px; font-size: 13px; }
-  nav .nav-signin { padding-inline: 10px; font-size: 13px; }
+  nav .nav-signin { padding-inline: 10px; font-size: 13px; white-space: nowrap; }
   .nav-divider { margin-inline: 4px; }
+}
+@media (max-width: 360px) {
+  nav a { padding-inline: 5px; }
+  nav .nav-signin { padding-inline: 8px; }
   .hero-actions { flex-direction: column; align-items: center; }
   .hero-actions .button { width: 195px; }
 }

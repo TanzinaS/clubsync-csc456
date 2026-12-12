@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Open the printed local URL, normally **http://127.0.0.1:5173**. No Flask server or environment variables are required. To choose another port, run `npm run dev -- --port 5174`.
+Open the printed local URL, normally **http://127.0.0.1:5173**. A running backend API is required to load club and event data. No environment variables are required when using the default local backend URL. To choose another port, run `npm run dev -- --port 5174`.
 
 ## Pages and behavior
 
@@ -31,13 +31,11 @@ Authentication is **not connected**. Forms validate their inputs and explain thi
 
 ## Data
 
-`src/services/data.js` imports the repository's `data/sample_events.json` and `data/sample_clubs.json`; Vite includes these files in the build. There are no duplicate event records in UI code. Edit the JSON files to change the sample schedule, then rebuild for production.
+`src/services/data.js` loads club and event data from the Flask backend API. There are no duplicate event records in UI code. Edit the JSON files in `data/` and restart the backend to update the sample schedule.
 
-The previously empty events file now contains 12 fictional events across November 16–December 8, 2026. Four clubs were added for the mock's cultural, debate, faith, and soccer events, preserving the existing ten clubs. Category aliases map the original club interests to the nine design categories.
+The sample data contains 14 clubs and 22 fictional events across November 10–December 21, 2026. Category aliases map the original club interests to the nine design categories.
 
-The calendar opens on the first sample event's week, November 16–22, and labels its 2:50 PM Monday preview clock. “Today” switches to the real current week and time in `America/New_York`. Weeks without events show an empty state and a way back to the sample week. The sample events remain visible in the directory after their dates pass so the design can still be demonstrated.
-
-The existing Flask endpoints use separate sample records and a simpler schema. Future API integration belongs in `src/services/data.js`.
+The calendar opens on the current week and displays the real current time in `America/New_York`. “Today” returns to the current week. Weeks without events show an empty state with a “Go to next event” button when an upcoming event exists. Past events remain accessible through calendar navigation but are excluded from the upcoming events feed.
 
 ## API client / env setup
 
@@ -73,4 +71,4 @@ Tests run with Vitest and cover data relationships, combined filters, New York d
 | `src/mocks/` | Original reference screenshots, unchanged |
 | `tests/` | Vitest unit tests; no browser required |
 
-DM Sans is loaded from Google Fonts with system sans-serif fallbacks. All event data and hero artwork are bundled locally.
+DM Sans is loaded from Google Fonts with system sans-serif fallbacks. Event data is loaded from the backend API, while hero artwork is bundled locally.

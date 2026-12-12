@@ -1,4 +1,3 @@
-
 import sys
 from pathlib import Path
 import unittest
@@ -17,7 +16,6 @@ from services.sample_data import (
 
 
 class TestBackendServer(DatabaseTestMixin, unittest.TestCase):
-
 
     def test_home(self):
         response = self.client.get("/")
@@ -126,7 +124,7 @@ class TestBackendServer(DatabaseTestMixin, unittest.TestCase):
         event_ids = [
             event["id"] for event in response.get_json()
         ]
-        
+
         self.assertLess(
             event_ids.index(12),
             event_ids.index(11)
@@ -238,12 +236,13 @@ class TestBackendServer(DatabaseTestMixin, unittest.TestCase):
         self.assertEqual(response.status_code, 200)
 
         events = response.get_json()
-        self.assertEqual(len(events), 1)
-        self.assertEqual(events[0]["club_id"], 1)
-        self.assertEqual(
-            events[0]["title"],
-            "Proofs & Pastries"
-        )
+        expected_events = [
+            event for event in sorted_events(load_sample_events())
+            if event["club_id"] == 1
+        ]
+
+        self.assertEqual(events, expected_events)
+        self.assertTrue(all(event["club_id"] == 1 for event in events))
 
     def test_filter_events_by_club_2(self):
         response = self.client.get("/api/events?club_id=2")
@@ -265,13 +264,13 @@ class TestBackendServer(DatabaseTestMixin, unittest.TestCase):
         self.assertEqual(response.status_code, 200)
 
         events = response.get_json()
-        self.assertEqual(len(events), 1)
-        self.assertEqual(events[0]["id"], 3)
-        self.assertEqual(events[0]["club_id"], 6)
-        self.assertEqual(
-            events[0]["title"],
-            "Build Night: Line-Following Bots"
-        )
+        expected_events = [
+            event for event in sorted_events(load_sample_events())
+            if event["club_id"] == 6
+        ]
+
+        self.assertEqual(events, expected_events)
+        self.assertTrue(all(event["club_id"] == 6 for event in events))
 
     # A club with no events returns an empty list.
     def test_filter_events_invalid_club(self):
@@ -292,7 +291,8 @@ class TestBackendServer(DatabaseTestMixin, unittest.TestCase):
             response.get_json(),
             {"error": "Invalid club_id"}
         )
-        # Issue #88: Following club 6 shows only its events.
+
+    # Issue #88: Following club 6 shows only its events.
     def test_personalized_events_by_followed_club(self):
         follow_response = self.client.post("/api/clubs/6/follow")
         self.assertEqual(follow_response.status_code, 200)
@@ -303,14 +303,14 @@ class TestBackendServer(DatabaseTestMixin, unittest.TestCase):
         events = response.get_json()
 
         expected_events = [
-            event for event in load_sample_events()
+            event for event in sorted_events(load_sample_events())
             if event["club_id"] == 6
         ]
 
         self.assertTrue(expected_events)
         self.assertEqual(events, expected_events)
 
-        # Issue #88: Unfollowing club 10 leaves only club 6's event.
+    # Issue #88: Unfollowing club 10 leaves only club 6's events.
     def test_personalized_events_after_unfollow(self):
         self.client.post("/api/clubs/6/follow")
         self.client.post("/api/clubs/10/follow")
@@ -336,7 +336,7 @@ class TestBackendServer(DatabaseTestMixin, unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), [])
 
-        # Issue #88: Events from multiple clubs are sorted chronologically.
+    # Issue #88: Events from multiple clubs are sorted chronologically.
     def test_personalized_events_multiple_clubs(self):
         self.client.post("/api/clubs/5/follow")
         self.client.post("/api/clubs/10/follow")
@@ -364,14 +364,14 @@ class TestBackendServer(DatabaseTestMixin, unittest.TestCase):
 
         events = response.get_json()
         expected_events = [
-            event for event in load_sample_events()
+            event for event in sorted_events(load_sample_events())
             if event["club_id"] == 6
         ]
 
         self.assertEqual(len(events), len(expected_events))
         self.assertEqual(events, expected_events)
 
-        # Issue #88: Personalized events include past and future events.
+    # Issue #88: Personalized events include past and future events.
     @patch("api.events.load_sample_events")
     def test_personalized_events_includes_past_events(self, mock_load):
         past_event = {
@@ -397,6 +397,8 @@ class TestBackendServer(DatabaseTestMixin, unittest.TestCase):
 
         event_ids = [event["id"] for event in response.get_json()]
         self.assertEqual(event_ids, [100, 101])
-        
+
+
 if __name__ == "__main__":
     unittest.main()
+

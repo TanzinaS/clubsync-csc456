@@ -227,5 +227,65 @@ class TestDatabase(DatabaseTestMixin, unittest.TestCase):
                     )
 
 
+
+    def test_production_missing_database_url(self):
+        with patch.dict("os.environ", {"RENDER": "true"}, clear=True):
+            with self.assertRaisesRegex(
+                RuntimeError, "DATABASE_URL is required in production"
+            ):
+                get_database_url()
+
+    def test_production_empty_database_url(self):
+        for url in ["", "   "]:
+            with self.subTest(url=url):
+                with patch.dict(
+                    "os.environ",
+                    {"RENDER": "true", "DATABASE_URL": url},
+                    clear=True,
+                ):
+                    with self.assertRaisesRegex(
+                        RuntimeError, "DATABASE_URL is required in production"
+                    ):
+                        get_database_url()
+
+    def test_production_rejects_sqlite(self):
+        with patch.dict(
+            "os.environ",
+            {"RENDER": "true", "DATABASE_URL": "sqlite:///:memory:"},
+            clear=True,
+        ):
+            with self.assertRaisesRegex(
+                RuntimeError, "Production requires a PostgreSQL database URL"
+            ):
+                get_database_url()
+
+    def test_production_accepts_postgresql(self):
+        for prefix in [
+            "postgres://",
+            "postgresql://",
+            "postgresql+psycopg://",
+        ]:
+            with self.subTest(prefix=prefix):
+                with patch.dict(
+                    "os.environ",
+                    {
+                        "RENDER": "true",
+                        "DATABASE_URL": prefix + "localhost/clubsync",
+                    },
+                    clear=True,
+                ):
+                    self.assertEqual(
+                        get_database_url(),
+                        "postgresql+psycopg://localhost/clubsync",
+                    )
+
+    def test_local_sqlite_fallback(self):
+        with patch.dict("os.environ", {}, clear=True):
+            self.assertEqual(
+                get_database_url(),
+                f"sqlite:///{DEFAULT_DATABASE}",
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

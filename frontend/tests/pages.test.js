@@ -199,10 +199,13 @@ describe('Events Page', () => {
       .toContain('club=6');
 
     expect(document.querySelector('#events-count').textContent)
-      .toBe('1 upcoming event');
+      .toBe('2 upcoming events');
 
     expect(eventResults())
       .toContain('Build Night: Line-Following Bots');
+
+    expect(eventResults())
+      .toContain('Intro to Python Workshop');
 
     expect(eventResults())
       .not.toContain('Bachata Workshop for Beginners');

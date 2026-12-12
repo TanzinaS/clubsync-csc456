@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT_DIR / "data"
 
+# Keep these display categories consistent with frontend/src/services/directory.js.
 CATEGORIES = {
     "Tech",
     "Cultural",
@@ -137,6 +138,23 @@ class TestDataValidation(unittest.TestCase):
                     f"incorrect New York UTC offset "
                     f"{timestamp.utcoffset()}, expected {expected_offset}"
                 )
+
+        def test_event_end_time_is_after_start_time(self):
+        for event in self.events:
+            start_time = datetime.fromisoformat(
+                event["start_time"].replace("Z", "+00:00")
+            )
+
+            end_time = datetime.fromisoformat(
+                event["end_time"].replace("Z", "+00:00")
+            )
+
+            self.assertGreater(
+                end_time,
+                start_time,
+                f"Event ID {event['id']}, field 'end_time': "
+                "must be after start_time"
+            )
 
     def test_club_contact_emails_are_valid(self):
         for club in self.clubs:

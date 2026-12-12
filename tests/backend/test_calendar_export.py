@@ -1,5 +1,6 @@
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -8,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
 from database_test_utils import DatabaseTestMixin
 from api.events import escape_ics, fold_ics_line
 from services.sample_data import load_sample_events
+from sqlalchemy.exc import SQLAlchemyError
 
 
 class TestCalendarExport(DatabaseTestMixin, unittest.TestCase):
@@ -31,6 +33,19 @@ class TestCalendarExport(DatabaseTestMixin, unittest.TestCase):
         )
 
 
+
+    def test_calendar_export_data_unavailable(self):
+        with patch(
+            "services.sample_data.get_session_factory",
+            side_effect=SQLAlchemyError("Database unavailable"),
+        ):
+            response = self.client.get("/api/events/1/calendar")
+
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(
+            response.get_json(),
+            {"error": "Data unavailable"}
+        )
 
     def test_calendar_download_header(self):
         response = self.client.get("/api/events/1/calendar")

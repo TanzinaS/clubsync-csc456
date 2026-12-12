@@ -140,7 +140,7 @@ Open **http://127.0.0.1:5173** (or the local URL printed in your terminal). Stop
 
 The frontend fetches club and event data from the Flask backend API. Start the backend on port 5001 before running the frontend. By default, the frontend connects to `http://127.0.0.1:5001`. No external database server or API keys are required for local development. The `VITE_API_BASE_URL` environment variable can be used to configure a different backend URL; see `frontend/.env.example`. Search, category/club filters, club discovery, event details, calendar navigation, and `.ics` downloads are available. Sign-in and sign-up screens are UI previews; real authentication is not implemented, and credentials are not saved or transmitted.
 
-The sample schedule runs from November 16 to December 8, 2026. The calendar initially shows November 16–22 with a labeled preview clock. **Today** switches to the real current week in New York time; **Back to sample week** restores the demo.
+The sample schedule runs from November 10 to December 21, 2026, with 22 events. The calendar initially shows the current week with a real-time indicator in New York time. **Today** returns to the current week; **Go to next event** navigates to the next upcoming event's week when available.
 
 From `frontend/`, run the frontend checks (`npm run coverage` adds a coverage report) or build a production bundle:
 

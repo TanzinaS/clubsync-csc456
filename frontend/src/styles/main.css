@@ -163,13 +163,12 @@ body:has(.home-main) { --quad: url('../assets/hero/ccny-quad.jpg'); background: 
 
 .page { max-width: 1352px; margin: 0 auto; padding: 32px 32px 76px; }
 .page h1 { font-size: clamp(34px, 3vw, 44px); line-height: 1.1; font-weight: 700; letter-spacing: -.045em; }
-body:has(.clubs-page) {
+body:has(.events-page, .clubs-page) {
   --background: #eff6fd; --ink: #192443; --muted: #52617b; --border: #dbe5f1;
   background: var(--background); color: var(--ink);
 }
 body:has(.events-page) {
-  --background: #fff7e9; --ink: #281f2e; --muted: #655662; --border: #ebdfd3;
-  background: var(--background); color: var(--ink);
+  --ink: #281f2e; --muted: #655662; --border: #ebdfd3;
 }
 .events-page { max-width: 1140px; }
 .page-heading { --illustration: url('../assets/section-art.svg#events'); }

@@ -165,6 +165,7 @@ a.club-byline:hover { color: var(--violet); }
 .icon-button:hover { background: var(--soft); }
 .today-button { padding: 8px 13px; border-radius: 7px; background: #eee8fa; font-size: 15px; font-weight: 600; }
 .calendar-context { display: flex; align-items: center; justify-content: space-between; min-height: 30px; padding: 7px 2px; color: #978ca9; font-size: 11px; }
+.calendar-filter { background: var(--soft); color: var(--ink); }
 .text-button { background: none; color: var(--violet); padding: 0; font-size: inherit; }
 .text-button:hover { text-decoration: underline; }
 .week-calendar { border: 1px solid var(--border); border-radius: 10px; background: white; overflow: hidden; }

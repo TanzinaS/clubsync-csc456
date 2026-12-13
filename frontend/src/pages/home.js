@@ -1,32 +1,51 @@
-import hero from '../assets/campus-watercolor.png';
-import heroAvif640 from '../assets/hero/campus-watercolor-640.avif';
-import heroAvif1024 from '../assets/hero/campus-watercolor-1024.avif';
-import heroAvif1536 from '../assets/hero/campus-watercolor-1536.avif';
-import heroWebp640 from '../assets/hero/campus-watercolor-640.webp';
-import heroWebp1024 from '../assets/hero/campus-watercolor-1024.webp';
-import heroWebp1536 from '../assets/hero/campus-watercolor-1536.webp';
-import { CATEGORIES } from '../services/directory.js';
+import { directory } from '../services/data.js';
+import { CATEGORIES, dayKey, escapeHTML as h, formatDay, formatTime } from '../services/directory.js';
 import { categoryClass, icon } from '../components/ui.js';
+import { isUpcoming } from './events.js';
 
-// The hero covers the full screen (object-fit: cover, at least the viewport height), and the
-// image is 3:2, so on portrait screens it is about 1.5 times the viewport height wide.
-const HERO_SIZES = '(orientation: portrait) 150vh, 100vw';
-const srcset = (...pairs) => pairs.map(([url, width]) => `${url} ${width}w`).join(', ');
+function previewCard(event) {
+  const date = formatDay(dayKey(event.start_time), { weekday: 'short', month: 'short', day: 'numeric' });
+  return `<button class="preview-card ${categoryClass(event.category)}" data-event="${event.id}">
+    <span class="preview-top"><strong>${h(event.title)}</strong><span class="preview-tag">${h(event.category)}</span></span>
+    <span class="preview-time">${icon('calendar')}${date} · ${formatTime(event.start_time)}</span>
+    <span class="preview-bottom">
+      <span class="preview-initial" aria-hidden="true">${h(event.club.name[0])}</span>
+      <span>${h(event.club.name)}</span>${icon('arrow')}
+    </span>
+  </button>`;
+}
 
 export function homePage() {
+  const now = new Date();
+  const upcoming = directory.events.filter(event => isUpcoming(event, now));
   return `<section class="hero">
-    <picture>
-      <source type="image/avif" srcset="${srcset([heroAvif640, 640], [heroAvif1024, 1024], [heroAvif1536, 1536])}" sizes="${HERO_SIZES}">
-      <source type="image/webp" srcset="${srcset([heroWebp640, 640], [heroWebp1024, 1024], [heroWebp1536, 1536])}" sizes="${HERO_SIZES}">
-      <img class="hero-art" src="${hero}" width="1536" height="1024" alt="Watercolor of a sunlit campus quad, with Gothic college buildings and students gathering on the lawn" fetchpriority="high" />
-    </picture>
-    <div class="hero-wash"></div>
     <div class="hero-content">
-      <p class="eyebrow">The City College of New York</p>
-      <h1>Everything happening on campus,<br class="desktop-break"> in one place.</h1>
-      <p class="hero-description">Events from CCNY clubs and campus orgs, workshops, games,<br class="desktop-break"> screenings, and gatherings. Never miss what's happening on campus.</p>
-      <div class="hero-actions"><a class="button dark" href="#/events">Browse events ${icon('arrow')}</a><a class="button white" href="#/clubs">Find your club</a></div>
-      <div class="hero-categories" aria-label="Browse events by category">${CATEGORIES.map(category => `<a class="category-pill ${categoryClass(category)}" href="#/events?category=${encodeURIComponent(category)}">${category}</a>`).join('')}</div>
+      <p class="home-label"><span class="campus-sun" aria-hidden="true"></span>The City College of New York</p>
+      <h1>Everything happening on campus, <em>in one place.</em></h1>
+      <div class="hero-actions">
+        <a class="button dark" href="#/events">Browse events ${icon('arrow')}</a>
+        <a class="campus-counts" href="#/clubs">
+          <span>Find your club ${icon('arrow')}</span>
+          <span><strong>${directory.clubs.length}</strong>Clubs</span>
+          <span><strong>${upcoming.length}</strong>Upcoming events</span>
+          <span><strong>${CATEGORIES.length}</strong>Categories</span>
+        </a>
+      </div>
     </div>
+    <section class="home-upcoming">
+      <div class="home-label"><h2>Coming up</h2><a href="#/calendar">${icon('calendar')} Calendar</a></div>
+      <div class="preview-list">
+        ${upcoming.length ? upcoming.slice(0, 3).map(previewCard).join('') : `<div class="preview-empty">
+          <h3>No upcoming events</h3><p>Explore past weeks on the calendar or find a club to follow.</p>
+          <a class="button dark" href="#/calendar">Open calendar ${icon('arrow')}</a>
+        </div>`}
+      </div>
+    </section>
+    <section class="home-interests">
+      <h2 class="home-label">Explore by interest</h2>
+      <div class="hero-categories" aria-label="Browse events by category">${CATEGORIES.map(category =>
+        `<a class="category-pill ${categoryClass(category)}" href="#/events?category=${encodeURIComponent(category)}">${category}${icon('arrow')}</a>`
+      ).join('')}</div>
+    </section>
   </section>`;
 }

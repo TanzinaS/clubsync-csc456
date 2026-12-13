@@ -172,6 +172,7 @@ export function calendarPage() {
   return `<section class="page calendar-page">
     <div class="calendar-heading">
       <div>
+        <p class="eyebrow">${formatDay(activeWeek, { month: 'long', year: 'numeric' })}</p>
         <h1>This week at CCNY</h1>
         <p class="calendar-subtitle" role="status" aria-live="polite">${calendarSummary()}</p>
       </div>

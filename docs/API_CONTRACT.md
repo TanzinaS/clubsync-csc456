@@ -4,7 +4,7 @@
 
 **Issue #27:** Yazmyrat, the data owner and [#27](https://github.com/TanzinaS/clubsync-csc456/issues/27)'s assignee, approved this format in his review of this PR, with one clarification: Baking Club (club 3) keeps its existing `Culinary arts` category (section 3.2).
 
-**Based on:** `main` at `3d45e50`, merged PRs, and open issues, as of 2026-12-12.
+**Based on:** `main` at `8561a61`, merged PRs, and open issues, as of 2026-12-13.
 
 **Related:** [PROJECT_SPEC.md](PROJECT_SPEC.md) covers the wider project, roles, and sequence.
 
@@ -71,7 +71,7 @@ These decisions set the scope of V1, the first working, deployed release. They a
 
 **Testing**
 - Backend CI stays a required check.
-- Frontend CI becomes a required check after PR #53 is fixed and merged.
+- Frontend CI is implemented and required for merging (PR #53).
 - V1 endpoints must have appropriate automated tests. Dedicated contract-testing infrastructure is optional.
 - V1 is not finished until the core features are tested end to end.
 
@@ -128,7 +128,7 @@ These are proposed for the whole API unless a row is tagged otherwise.
 
 ### Common error responses
 
-These apply to every endpoint where the case can occur. **`[V1]` This table is the V1 error format. It is not a description of current behavior.** Only rows tagged `[On main]` fully match what `main` returns today. `[Partial]` means the status code already matches, but the JSON body is proposed.
+These apply to every endpoint where the case can occur. **`[V1]` This table documents the implemented JSON error format.** The backend returns consistent JSON errors for invalid requests, missing resources, unsupported methods, and server failures (PR #124).
 
 | Case | Example | Status | Proposed body | On `main` today |
 |---|---|---|---|---|
@@ -232,7 +232,7 @@ Notes:
 
 - `[V1]` The `date` field in the in-memory backend records is retired in favor of `start_time`.
 - An event's category can differ from its club's. Event 12 is `Cultural`, while its club, Page Turners, would be `Arts` under the proposed migration (`Literature` in the file today). Category filters on events use `tags[0]` only.
-- A bad `club_id` or invalid times currently stop the whole frontend from loading, because `prepareDirectory()` throws. The backend must validate these rules (#29).
+- A bad `club_id` or invalid times currently stop the whole frontend from loading, because `prepareDirectory()` throws. Automated data validation tests cover these rules (PR #154, #29).
 
 ### 3.4 User
 
@@ -288,7 +288,7 @@ Notes:
 
 **On `main` today:** returns all shared events, including past events, sorted by start time. The `club_id` filter works. `category`, `from`, and `to` remain unsupported (PR #123).
 
-**`[V1]`:** returns all matching events, **including past ones**, because the calendar needs earlier weeks (#57). Sorted by `start_time` as an instant, then by `id`. The sample file is not fully in time order (event 12 starts before event 11), so the backend must sort.
+**`[V1]`:** returns all matching events, **including past ones**, because the calendar needs earlier weeks (#57). Sorted by `start_time` as an instant, then by `id`. The sample file is not fully in time order (event 12 starts before event 11), and the backend sorts events chronologically, using ID to break ties (PR #123).
 
 | Query param | Type | Required | Status | Behavior |
 |---|---|---|---|---|
@@ -301,7 +301,7 @@ Filters combine with AND. The frontend should omit a param to mean "all". `[Post
 
 Example: `GET /api/events?club_id=6&category=Tech`
 
-`[Post-V1]` example, because it uses the `category` filter. In V1, `GET /api/events?club_id=6` returns this same event. Neither is served by `main` today.
+`[Post-V1]` example, because it uses the `category` filter. In V1, `GET /api/events?club_id=6` returns this same event. The `club_id` filter is implemented on `main` (PR #123). The `category` filter remains Post-V1.
 
 **200**
 
@@ -391,7 +391,7 @@ Example: `GET /api/events?club_id=6&category=Tech`
 ]
 ```
 
-These errors are not current behavior. `main` ignores `category` today and cannot hit a data-loading failure.
+The `category` parameter is ignored in V1. Data-loading failures return a JSON 500 response with `Data unavailable`.
 
 | Status | Proposed body | When |
 |---|---|---|
@@ -503,7 +503,7 @@ These errors are not current behavior. `main` ignores `category` today and canno
 
 ### 4.10 GET /api/me
 
-`[On main]` Implemented in PR #101. Requested in #57 so that followed clubs survive a page refresh (#58). #57 does not name a path; `/api/me` is the confirmed V1 path.
+`[On main]` Fully implemented in PR #101. Requested in #57 so that followed clubs survive a page refresh (#58). #57 does not name a path; `/api/me` is the confirmed V1 path.
 
 **`[V1]`:** no token. Returns the shared demo user. The frontend uses it to get the current followed clubs.
 
@@ -552,7 +552,7 @@ The existing frontend `calendarFile()` functionality remains unchanged.
 
 `[On main]` **PR #55 is merged.** `load_sample_clubs()` and `load_sample_events()` are in `backend/services/sample_data.py`, with tests in `tests/backend/test_sample_data.py`. The club and event endpoints use the shared loaders (PRs #122, #123, #128, #129). Issue #158 retains these loader interfaces but reads records from the database instead of JSON files (PR #161).
 
-`[V1]` The loaders become the single source of club and event data. The expected use is:
+`[On main]` The shared loaders provide database-backed club and event data. The implemented behavior is:
 
 1. Endpoints call `load_sample_clubs()` and `load_sample_events()` to retrieve database-backed club and event records.
 2. Endpoints apply filters and sorting, then return the rows without changing their fields.
@@ -594,7 +594,7 @@ These are the choices this draft proposes where the repo does not settle the que
 
 ## 8. Gap checklist: contract vs. what the backend serves today
 
-Status reviewed against `main` at `3d45e50` on 2026-12-12 using merged PRs and implementation evidence. Checked items reflect completed work; unchecked items identify remaining work. Items tagged `[Post-V1]` are not required for V1. Other unchecked items are V1 work. Owners follow the checklist in #57 where it assigns them; the others are suggestions.
+Status reviewed against `main` at `8561a61` on 2026-12-13 using merged PRs and implementation evidence. Checked items reflect completed work; unchecked items identify remaining work. Items tagged `[Post-V1]` are not required for V1. Other unchecked items are V1 work. Owners follow the checklist in #57 where it assigns them; the others are suggestions.
 
 ### Data
 
@@ -627,7 +627,7 @@ Status reviewed against `main` at `3d45e50` on 2026-12-12 using merged PRs and i
 
 - [x] Add `GET /api/me`, returning `id`, `name`, and `followed_clubs`. (PR [#101](https://github.com/TanzinaS/clubsync-csc456/pull/101)) *sarindashrestha7-max*
 - [ ] `[Post-V1]` Add `email` to the user response. *Owner needed*
-- [x] `[V1]` Use SQLAlchemy database storage with `clubs`, `events`, `users`, and `follows` tables. PostgreSQL is the selected database; SQLite is the default for local development and isolated tests. Production hosting is tracked in #159.
+- [x] `[V1]` Use SQLAlchemy database storage with `clubs`, `events`, `users`, and `follows` tables. PostgreSQL is the selected database; SQLite is the default for local development and isolated tests. Production PostgreSQL hosting is implemented (PR #164, #159).
 - [x] `[V1]` Persist the shared demo user's follows in the database. Follows survive application restarts and duplicate follows are prevented. Real individual user accounts remain Post-V1.
 
 ### Authentication
@@ -647,7 +647,7 @@ Status reviewed against `main` at `3d45e50` on 2026-12-12 using merged PRs and i
 
 ### Tests
 
-- [x] Backend test discovery, endpoint tests, and CI coverage reporting are implemented ([#50](https://github.com/TanzinaS/clubsync-csc456/pull/50), [#51](https://github.com/TanzinaS/clubsync-csc456/pull/51), [#54](https://github.com/TanzinaS/clubsync-csc456/pull/54), [#55](https://github.com/TanzinaS/clubsync-csc456/pull/55), [#60](https://github.com/TanzinaS/clubsync-csc456/pull/60), [#62](https://github.com/TanzinaS/clubsync-csc456/pull/62)). Merged PR [#157](https://github.com/TanzinaS/clubsync-csc456/pull/157) recorded 82 passing backend tests and 97% coverage. Local verification against main at `3d45e50` on 2026-12-12 passed all 115 backend tests with 98% coverage.
+- [x] Backend test discovery, endpoint tests, and CI coverage reporting are implemented ([#50](https://github.com/TanzinaS/clubsync-csc456/pull/50), [#51](https://github.com/TanzinaS/clubsync-csc456/pull/51), [#54](https://github.com/TanzinaS/clubsync-csc456/pull/54), [#55](https://github.com/TanzinaS/clubsync-csc456/pull/55), [#60](https://github.com/TanzinaS/clubsync-csc456/pull/60), [#62](https://github.com/TanzinaS/clubsync-csc456/pull/62)). Merged PR [#157](https://github.com/TanzinaS/clubsync-csc456/pull/157) recorded 82 passing backend tests and 97% coverage. Local verification against main at `8561a61` on 2026-12-13 passed all 115 backend tests with 98% coverage.
 - [x] Backend server tests updated for the shared club and event formats (PRs [#122](https://github.com/TanzinaS/clubsync-csc456/pull/122), [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123), [#128](https://github.com/TanzinaS/clubsync-csc456/pull/128)).
 - [x] Event endpoint tests updated for the V1 contract, including past events and timestamp fields (PRs [#61](https://github.com/TanzinaS/clubsync-csc456/pull/61), [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123), [#129](https://github.com/TanzinaS/clubsync-csc456/pull/129)).
 - [x] V1 API contract tests implemented ([PR #149](https://github.com/TanzinaS/clubsync-csc456/pull/149)).
@@ -659,9 +659,9 @@ Status reviewed against `main` at `3d45e50` on 2026-12-12 using merged PRs and i
 - [x] Add follow buttons and load followed clubs from `GET /api/me`. (PR [#147](https://github.com/TanzinaS/clubsync-csc456/pull/147))
 - [x] Implement the personalized data service. (PR [#150](https://github.com/TanzinaS/clubsync-csc456/pull/150))
 - [x] Complete the personalized feed UI (PR [#162](https://github.com/TanzinaS/clubsync-csc456/pull/162)). *Denisa*
-- [ ] Complete personalized calendar integration ([#114](https://github.com/TanzinaS/clubsync-csc456/issues/114)). *Denisa*
+- [x] Complete personalized calendar integration (PR [#169](https://github.com/TanzinaS/clubsync-csc456/pull/169), #114). *Denisa*
 - [ ] `[Post-V1]` Add club pages. *Denisa*
 - [ ] `[Post-V1]` Remove `categoryAliases` if the data migration is approved, except the `Culinary arts` entry that club 3 still needs. *Denisa*
 - [ ] `[Post-V1]` Add the real sign-in flow if accounts are approved. *Denisa*
 
-**Verified CI baseline (PR #154):** The final pull-request CI run at `c7b80af`, subsequently merged into main at `3d45e50`, passed 115 backend tests with 98% coverage and 160 frontend tests with 93.60% statements, 88.77% branches, 95.71% functions, and 95.17% lines. All coverage gates and the frontend production build passed. These results match local verification. [CI evidence](https://github.com/TanzinaS/clubsync-csc456/pull/154/checks).
+**Verified CI baseline (PR #154):** The final pull-request CI run at `c7b80af`, subsequently merged into main at `3d45e50`, passed 115 backend tests with 98% coverage and 160 frontend tests with 93.60% statements, 88.77% branches, 95.71% functions, and 95.17% lines. All coverage gates and the frontend production build passed. These are historical CI results. [CI evidence](https://github.com/TanzinaS/clubsync-csc456/pull/154/checks).

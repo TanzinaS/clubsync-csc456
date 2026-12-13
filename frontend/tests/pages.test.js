@@ -40,7 +40,7 @@ const clubResults = () =>
   document.querySelector('#clubs-results').textContent;
 
 const routeTitles = {
-  '#/': 'Campus Groups',
+  '#/': 'ClubSync',
   '#/events': 'Campus events',
   '#/clubs': 'Campus clubs',
   '#/calendar': 'This week at CCNY',

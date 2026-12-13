@@ -24,7 +24,7 @@ const SLOW_LOAD_MS = 5000;
 const route = () => (location.hash.slice(1) || '/').split('?');
 
 function renderHeader(path) {
-  document.querySelector('#header').innerHTML = `<div class="nav-inner"><a class="brand" href="#/" aria-label="Campus Groups · CCNY home">${logo()}<span>Campus Groups</span><span class="brand-campus">· CCNY</span></a>
+  document.querySelector('#header').innerHTML = `<div class="nav-inner"><a class="brand" href="#/" aria-label="ClubSync · CCNY home">${logo()}<span>ClubSync</span><span class="brand-campus">· CCNY</span></a>
     <nav aria-label="Main navigation">${['Events', 'Clubs', 'Following', 'Calendar'].map(label => `<a href="#/${label.toLowerCase()}" ${path === '/' + label.toLowerCase() ? 'class="active" aria-current="page"' : ''}>${label}</a>`).join('')}<span class="nav-divider"></span><a class="nav-signin" href="#/signin" ${['/signin', '/signup'].includes(path) ? 'aria-current="page"' : ''}>Sign in</a></nav></div>`;
 }
 
@@ -42,7 +42,7 @@ function render() {
   else if (path === '/calendar') main.innerHTML = calendarPage();
   else if (path === '/signin' || path === '/signup') main.innerHTML = authPage(path === '/signup');
   else main.innerHTML = '<section class="page empty-state"><h1>This path is a little quiet.</h1><p>Let’s find something happening on campus.</p><a class="button dark" href="#/events">Browse events</a></section>';
-  const titles = { '/': 'Campus Groups', '/events': 'Campus events', '/clubs': 'Campus clubs', '/following': 'Following', '/calendar': 'This week at CCNY', '/signin': 'Sign in', '/signup': 'Sign up' };
+  const titles = { '/': 'ClubSync', '/events': 'Campus events', '/clubs': 'Campus clubs', '/following': 'Following', '/calendar': 'This week at CCNY', '/signin': 'Sign in', '/signup': 'Sign up' };
   document.title = `${titles[path] || 'Page not found'} · CCNY`;
 }
 

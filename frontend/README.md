@@ -1,4 +1,4 @@
-# Campus Groups · CCNY
+# ClubSync · CCNY
 
 A responsive campus directory built with HTML, CSS, JavaScript modules, and Vite. The visual references are preserved in `src/mocks/`.
 

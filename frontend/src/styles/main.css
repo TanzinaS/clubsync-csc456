@@ -249,18 +249,41 @@ a.club-byline:hover { color: var(--violet); }
 .club-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
 .club-grid .empty-state { grid-column: 1 / -1; }
 .club-card { padding: 24px; display: flex; flex-direction: column; }
+/* Keep each club's cover stable through search and category filtering. */
+.club-1  { --art: url('../assets/club-art.svg#math');      --paper: #95c6ff; --stamp: #214c9e; }
+.club-2  { --art: url('../assets/club-art.svg#gaming');    --paper: #bd9bff; --stamp: #502aa4; }
+.club-3  { --art: url('../assets/club-art.svg#baking');    --paper: #ffadbc; --stamp: #a82e58; }
+.club-4  { --art: url('../assets/club-art.svg#photo');     --paper: #ffbd83; --stamp: #934325; }
+.club-5  { --art: url('../assets/club-art.svg#astronomy'); --paper: #544990; --stamp: #302354; }
+.club-6  { --art: url('../assets/club-art.svg#robot');     --paper: #85ded7; --stamp: #106065; }
+.club-7  { --art-size: 75%; --art: url('../assets/club-art.svg#garden');    --paper: #acdf90; --stamp: #245e42; }
+.club-8  { --art: url('../assets/club-art.svg#hike');      --paper: #99d8fb; --stamp: #2a526a; }
+.club-9  { --art: url('../assets/club-art.svg#chess');     --paper: #eaa58c; --stamp: #803b39; }
+.club-10 { --art: url('../assets/club-art.svg#books');     --paper: #ffd475; --stamp: #814421; }
+.club-11 { --art: url('../assets/club-art.svg#music');     --paper: #ff867b; --stamp: #8d2630; }
+.club-12 { --art: url('../assets/club-art.svg#debate');    --paper: #deb6f7; --stamp: #67347e; }
+.club-13 { --art: url('../assets/club-art.svg#hillel');    --paper: #7aadeb; --stamp: #183f83; }
+.club-14 { --art: url('../assets/club-art.svg#soccer');    --paper: #91dbab; --stamp: #22603e; }
 .club-card-top {
-  margin: -24px -24px 43px; padding: 16px 20px; height: 84px; border-radius: 20px 20px 0 0;
+  --pattern: repeating-linear-gradient(125deg, #ffffff24 0 10px, transparent 11px 26px);
+  margin: -24px -24px 42px; padding: 14px 16px; height: 132px; border-radius: 20px 20px 0 0;
   display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
-  position: relative; isolation: isolate; background: var(--soft);
+  background: var(--art, none) center 80% / auto var(--art-size, 90%) no-repeat, var(--pattern), var(--paper, var(--soft));
 }
-.club-card-top .tag::after {
-  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 20px 20px 0 0;
-  background: repeating-radial-gradient(circle at 94% 180%, transparent 0 11px, var(--accent) 12px 14px, transparent 15px 20px), var(--category);
-  opacity: .48;
+.club-card-top:is(.club-1, .club-6, .club-14) {
+  --pattern: linear-gradient(#ffffff40 1px, transparent 1px) center / 22px 22px,
+             linear-gradient(90deg, #ffffff40 1px, transparent 1px) center / 22px 22px;
 }
-.club-card:nth-child(even) .tag::after { background: repeating-linear-gradient(125deg, transparent 0 19px, var(--accent) 20px 27px, transparent 28px), var(--category); }
-.club-monogram { text-transform: uppercase; margin-top: 28px; width: 66px; height: 66px; border-radius: 21px; font-size: 22px; font-weight: 700; letter-spacing: -.05em; display: grid; place-items: center; color: white; background: var(--tone); border: 4px solid white; }
+.club-card-top:is(.club-2, .club-3, .club-9) {
+  --pattern: repeating-conic-gradient(#ffffff38 0 25%, transparent 0 50%) center / 46px 46px;
+}
+.club-card-top:is(.club-5, .club-7, .club-12) {
+  --pattern: radial-gradient(circle, #ffffff66 1.5px, transparent 2px) center / 24px 24px;
+}
+.club-card-top:is(.club-4, .club-8, .club-11) {
+  --pattern: repeating-radial-gradient(circle at 50% 130%, #ffffff30 0 9px, transparent 10px 24px);
+}
+.club-monogram { text-transform: uppercase; margin: 80px 0 0 4px; width: 66px; height: 66px; border-radius: 21px; font-size: 22px; font-weight: 700; letter-spacing: -.05em; display: grid; place-items: center; color: white; background: var(--stamp, var(--tone)); border: 4px solid white; }
 .club-card-top .tag { background: white; box-shadow: 0 1px 4px #38195a12; }
 .club-card h2 { font-size: 23px; line-height: 1.2; overflow-wrap: anywhere; }
 .club-card > p { margin: 10px 0 22px; color: var(--muted); font-size: 15px; line-height: 1.55; flex: 1; }
@@ -283,7 +306,7 @@ body:has(.calendar-page) .nav-divider { background: #493d6633; }
   --panel: #706ca3;
   max-width: 1536px; padding: 22px 2.6vw 52px;
   display: grid; gap: 20px; grid-template-columns: clamp(250px, 20vw, 306px) minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto auto minmax(0, 1fr);
 }
 .calendar-heading, .planner-bar, .week-nav, .month-overview h2 { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .calendar-heading { grid-column: 1 / -1; padding: 0 4px 5px; }
@@ -303,7 +326,7 @@ body:has(.calendar-page) .nav-divider { background: #493d6633; }
 .month-grid .in-week:nth-child(7n+1) { border-radius: 20px 0 0 20px; }
 .month-grid .in-week:nth-child(7n) { border-radius: 0 20px 20px 0; }
 .month-grid [aria-current] { border-radius: 24px; color: var(--ink); background: var(--lime); font-weight: 700; }
-.planner { grid-area: 2 / 2 / 4; background: var(--panel); min-width: 0; align-self: start; }
+.planner { grid-area: 2 / 2 / 4; background: var(--panel); min-width: 0; display: flex; flex-direction: column; }
 .planner-bar { color: white; padding: 12px 20px 12px 24px; }
 .week-nav { gap: 6px; }
 .icon-button { display: inline-flex; align-items: center; justify-content: center; background: transparent; width: 40px; height: 40px; border-radius: 50%; }
@@ -313,7 +336,7 @@ body:has(.calendar-page) .nav-divider { background: #493d6633; }
 .week-nav .icon-button { width: 34px; }
 .week-nav .today-button { padding-inline: 17px; background: white; color: var(--ink); margin-right: 4px; }
 .week-nav .today-button:hover { background: var(--lime); }
-.week-calendar { border-radius: 22px; background: white; overflow: hidden; }
+.week-calendar { flex: 1; display: flex; flex-direction: column; border-radius: 22px; background: white; overflow: hidden; }
 .calendar-header, .calendar-body { display: grid; grid-template-columns: var(--axis) repeat(7, minmax(0, 1fr)); }
 .calendar-header { border-bottom: 1px solid #ecebf4; }
 .calendar-context { align-self: center; text-align: center; font-size: 11px; color: var(--muted); }
@@ -324,15 +347,17 @@ body:has(.calendar-page) .nav-divider { background: #493d6633; }
 .current-day, .current-column { background-color: #f6f5fe; }
 .current-day { border-radius: 16px 16px 0 0; }
 .calendar-day.current-day span { color: #342456; font-weight: 700; }
-/* All positions in the template use one pixel per minute. */
-.calendar-body { height: 830px; padding-top: 22px; }
+/* The 13 hours from 9 AM through 10 PM share the available height. */
+.calendar-body { --hour: calc(100% / 13); flex: 1; padding-block: 15px; }
+.time-axis span, .calendar-event, .now-line { top: calc(var(--hour) * var(--start) / 60); }
 .time-axis { position: relative; }
 .time-axis span { position: absolute; right: 10px; transform: translateY(-50%); color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
-.day-column { position: relative; background-image: repeating-linear-gradient(to bottom, #efeff5 0 1px, transparent 1px 60px); }
-.current-column::before { content: ''; position: absolute; inset: -22px 0 auto; height: 22px; background-color: inherit; }
+.day-column { position: relative; background-image: repeating-linear-gradient(to bottom, #efeff5 0 1px, transparent 1px var(--hour)); }
+.current-column::before { content: ''; position: absolute; inset: -15px 0; background-color: inherit; }
 .calendar-event {
-  position: absolute; left: 3px; right: 3px; margin-top: 2px; overflow: hidden; text-align: left;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 9px;
+  position: absolute; left: 3px; right: 3px; margin-top: 1px; overflow: hidden; text-align: left;
+  height: calc(var(--hour) * var(--duration) / 60 - 2px);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 0 7px; justify-content: center;
   border-radius: 13px; background: #696599; color: white; container-type: size;
 }
 .calendar-event:is(.category-community-service, .category-tech, .category-sports, .category-social) {
@@ -341,17 +366,23 @@ body:has(.calendar-page) .nav-divider { background: #493d6633; }
 .calendar-event strong { font-size: 14px; font-weight: 700; line-height: 1.15; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .calendar-event span { font-size: 12px; line-height: 1.2; }
 .calendar-event span:first-of-type { text-wrap: balance; }
-.calendar-event span:last-child { margin-top: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.calendar-event span:last-child { margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .calendar-event:is(:hover, :focus-visible) { box-shadow: 0 0 0 2px #403269, 0 4px 12px #28235425; z-index: 2; }
-@container (height < 85px) {
-  .calendar-event strong { width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+/* Prioritize the title in short slots. The full details remain in the dialog. */
+.calendar-event strong {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 }
-@container (height < 65px) {
+@container (height < 84px) {
   .calendar-event span:last-child { display: none; }
 }
-@container (height < 36px) {
+@container (height < 55px) or (width < 95px) {
   .calendar-event span { display: none; }
-  .calendar-event strong { position: absolute; inset: 50% 8px auto 10px; transform: translateY(-50%); width: auto; }
+}
+@container (width < 95px) and (height >= 46px) {
+  .calendar-event strong { -webkit-line-clamp: 3; font-size: 12px; }
+}
+@container (height < 36px) {
+  .calendar-event strong { -webkit-line-clamp: 1; font-size: 12px; }
 }
 .now-line { position: absolute; left: 0; width: 100%; height: 2px; background: #47326c; z-index: 3; pointer-events: none; }
 .now-line::before { content: ''; width: 10px; height: 10px; background: inherit; position: absolute; top: -4px; left: -5px; border-radius: 50%; }
@@ -371,13 +402,27 @@ body:has(.calendar-page) .nav-divider { background: #493d6633; }
 .calendar-empty h2 { font-size: 26px; }
 .calendar-empty p { color: var(--muted); margin: 10px 0 20px; }
 @media (min-width: 961px) {
-  .mobile-agenda .event-card { box-shadow: none; border: none; border-radius: 0; padding: 10px 0 0; }
+  body:has(.calendar-page) { --nav-height: 78px; }
+  body:has(.calendar-page) .site-header { height: var(--nav-height); }
+  .calendar-page {
+    height: calc(100dvh - var(--nav-height)); min-height: 428px;
+    padding-block: clamp(8px, 1.6vh, 20px) clamp(12px, 2vh, 24px);
+    gap: clamp(10px, 1.7vh, 20px);
+  }
+  .month-overview { padding: clamp(12px, 2vh, 22px) 16px; }
+  .month-overview h2 { margin-bottom: clamp(6px, 1.2vh, 16px); }
+  .month-grid { row-gap: 2px; }
+  .month-grid time { height: clamp(19px, 2.8vh, 30px); }
+  .mobile-agenda { padding: 16px; align-self: stretch; overflow: auto; scrollbar-width: thin; }
+  .agenda-label { margin-bottom: 10px; }
+  .mobile-agenda .timeline-day + .timeline-day { padding-top: 7px; margin-top: 7px; }
+  .mobile-agenda .event-card { box-shadow: none; border: none; border-radius: 0; padding: 4px 0 0; }
   .mobile-agenda .event-thumb, .mobile-agenda .club-byline, .mobile-agenda .event-location { display: none; }
-  .mobile-agenda .event-copy { display: grid; grid-template-columns: 12px 1fr; gap: 5px 9px; padding: 0; }
+  .mobile-agenda .event-copy { width: 100%; display: grid; grid-template-columns: 9px minmax(0, 1fr) auto; gap: 7px; padding: 0; }
   .mobile-agenda .event-copy .tag { grid-area: 1 / 1; padding: 0; background: none; font-size: 0; gap: 0; }
-  .mobile-agenda .tag::before { width: 10px; height: 10px; }
-  .mobile-agenda .event-card h3 { grid-area: 1 / 2; font-size: 15px; margin: 0; }
-  .mobile-agenda .event-copy time { grid-area: 2 / 2; font-size: 12px; color: var(--muted); font-weight: 500; }
+  .mobile-agenda .tag::before { width: 9px; height: 9px; }
+  .mobile-agenda .event-card h3 { grid-area: 1 / 2; font-size: 14px; margin: 0; }
+  .mobile-agenda .event-copy time { grid-area: 1 / 3; font-size: 12px; white-space: nowrap; color: var(--muted); font-weight: 500; }
 }
 
 .auth-page { min-height: calc(100svh - 77px); padding: 65px 24px; display: flex; align-items: center; justify-content: center; background: linear-gradient(115deg, #291554bd, #6b47b647), var(--campus) center / cover; }
@@ -422,8 +467,8 @@ dialog h2 { font-size: 28px; line-height: 1.2; margin: 20px 0 17px; }
 @media (max-width: 1250px) {
   .hero { padding-inline: 3vw; gap: 3vw; }
   .campus-counts { padding: 16px; font-size: 11px; }
-  .calendar-page { --axis: 54px; gap: 14px; padding-inline: 18px; }
-  .calendar-event { padding: 7px 6px; gap: 3px; }
+  .calendar-page { --axis: 54px; padding-inline: 18px; }
+  .calendar-event { padding-inline: 5px; }
   .calendar-event strong { font-size: 13px; }
   .calendar-event span { font-size: 11px; }
   .time-axis span { right: 6px; font-size: 11px; }
@@ -437,15 +482,20 @@ dialog h2 { font-size: 28px; line-height: 1.2; margin: 20px 0 17px; }
   .preview-top strong { font-size: 17px; }
   .category-pill { font-size: 14px; }
 }
-/* Scale the time axis and blocks together on projector-sized screens. */
 @media (min-width: 961px) and (max-height: 850px) {
-  .calendar-page { padding-top: 8px; gap: 14px; }
-  .calendar-heading h1 { font-size: 30px; }
-  .calendar-day { height: 60px; }
-  .calendar-body { zoom: .8; grid-template-columns: calc(var(--axis) * 1.25) repeat(7, minmax(0, 1fr)); }
-  .time-axis span, .calendar-event span { font-size: 14px; line-height: 1.15; }
-  .calendar-event { gap: 3px; padding: 7px; }
-  .calendar-event strong { font-size: clamp(15px, 1.12vw, 17px); }
+  body:has(.calendar-page) { --nav-height: 65px; }
+  body:has(.calendar-page) .site-header { padding-top: 3px; }
+  .calendar-heading { padding-bottom: 0; }
+  .calendar-heading h1 { font-size: 28px; }
+  .calendar-subtitle { font-size: 14px; margin-top: 3px; }
+  .planner-bar { padding-block: 7px; }
+  .calendar-day { height: 46px; flex-direction: row; }
+  .calendar-day strong { font-size: 18px; width: 29px; height: 29px; }
+  .calendar-event strong { font-size: 13px; }
+  .calendar-event span { font-size: 11px; }
+  .mobile-agenda { padding: 12px 14px; }
+  .mobile-agenda .event-card h3 { font-size: 13px; }
+  .mobile-agenda .timeline-day + .timeline-day { margin-top: 4px; padding-top: 4px; }
   .hero { padding-top: 12px; }
   .home-label { height: 60px; margin-bottom: 21px; }
   .hero h1 { font-size: clamp(38px, 3.7vw, 55px); }
@@ -454,6 +504,23 @@ dialog h2 { font-size: 28px; line-height: 1.2; margin: 20px 0 17px; }
   .preview-bottom { margin-top: 10px; padding-top: 9px; }
   .preview-time { margin-top: 8px; }
   .category-pill { padding-block: 10px; }
+}
+@media (min-width: 961px) and (max-height: 690px) {
+  .calendar-heading > div { display: flex; align-items: baseline; gap: 18px; }
+  .calendar-heading h1 { font-size: 24px; }
+  .calendar-heading .button { min-height: 36px; padding-block: 6px; }
+  .calendar-day { height: 37px; }
+  .month-grid time { height: 16px; }
+  .month-grid span { margin-bottom: 2px; }
+  .month-overview { padding-block: 10px; }
+  .mobile-agenda { padding: 10px; }
+  .mobile-agenda .timeline-day + .timeline-day { padding-top: 3px; margin-top: 3px; }
+  .mobile-agenda .event-title { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mobile-agenda .event-card { padding-top: 2px; }
+  .mobile-agenda .event-card h3 { min-width: 0; }
+}
+@media (min-width: 961px) and (max-height: 600px) {
+  .mobile-agenda .agenda-label { display: none; }
 }
 @media (max-width: 960px) {
   .nav-inner, .page { padding-inline: 20px; }
@@ -535,6 +602,7 @@ dialog h2 { font-size: 28px; line-height: 1.2; margin: 20px 0 17px; }
   .event-thumb { width: 98px; min-height: 98px; }
   .club-grid { gap: 16px; }
   .club-card h2 { font-size: 21px; }
+  .club-card-top.club-7 { --art-size: 69%; }
   .calendar-heading { padding: 0; }
   .calendar-heading .button { display: none; }
   .calendar-heading h1 { font-size: 30px; }

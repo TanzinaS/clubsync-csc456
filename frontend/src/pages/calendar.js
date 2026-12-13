@@ -122,7 +122,7 @@ function calendarResults() {
 
         <div class="calendar-body">
           <div class="time-axis">
-            ${Array.from({ length: 14 }, (_, i) => `<span style="top:${i * 60}px">${(i + 9) % 12 || 12} ${i + 9 < 12 ? 'AM' : 'PM'}</span>`).join('')}
+            ${Array.from({ length: 14 }, (_, i) => `<span style="--start:${i * 60}">${(i + 9) % 12 || 12} ${i + 9 < 12 ? 'AM' : 'PM'}</span>`).join('')}
           </div>
 
           ${dates.map(date => `<div class="day-column ${date === clockDay ? 'current-column' : ''}" aria-label="${formatDay(date, { weekday: 'long', month: 'long', day: 'numeric' })}">
@@ -130,14 +130,14 @@ function calendarResults() {
               const start = Math.max(540, minutesOfDay(event.start_time));
               const end = Math.min(1320, minutesOfDay(event.end_time));
 
-              return `<button class="calendar-event ${categoryClass(event.category)}" data-event="${event.id}" style="top:${start - 540}px;height:${Math.max(30, end - start - 3)}px" aria-label="${h(event.title)}, ${formatTime(event.start_time)} to ${formatTime(event.end_time)}, ${h(event.location)}">
+              return `<button class="calendar-event ${categoryClass(event.category)}" data-event="${event.id}" style="--start:${start - 540};--duration:${Math.max(30, end - start)}" aria-label="${h(event.title)}, ${formatTime(event.start_time)} to ${formatTime(event.end_time)}, ${h(event.location)}">
                 <strong>${h(event.title)}</strong>
                 <span>${formatTime(event.start_time)} to ${formatTime(event.end_time)}</span>
                 <span>${h(event.location)}</span>
               </button>`;
             }).join('')}
 
-            ${date === clockDay && showClock ? `<div class="now-line" style="top:${clockMinutes - 540}px" aria-label="Current time: ${formatTime(current)}"></div>` : ''}
+            ${date === clockDay && showClock ? `<div class="now-line" style="--start:${clockMinutes - 540}" aria-label="Current time: ${formatTime(current)}"></div>` : ''}
           </div>`).join('')}
         </div>
       </div>

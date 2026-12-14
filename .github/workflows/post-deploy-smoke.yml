@@ -103,7 +103,7 @@ jobs:
               assert response.status == 200, (
                   f"Frontend expected 200, got {response.status}"
               )
-              assert "<title>Campus Groups · CCNY</title>". encode("utf-8") in html, (
+              assert "<title>ClubSync · CCNY</title>". encode("utf-8") in html, (
                   "Frontend HTML does not contain expected ClubSync title"
               )
 

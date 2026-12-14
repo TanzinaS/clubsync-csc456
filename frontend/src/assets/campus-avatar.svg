@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <title>ClubSync beaver</title>
+  <defs>
+    <clipPath id="portrait"><circle cx="80" cy="80" r="80"/></clipPath>
+  </defs>
+  <g clip-path="url(#portrait)" stroke="#281d40" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="80" cy="80" r="80" fill="#cde9ff" stroke="none"/>
+    <path fill="white" stroke="none" d="M20 77q2 10 10 11-8 2-10 11-2-9-10-11 8-1 10-11Zm116-41q2 8 8 9-6 2-8 9-2-7-8-9 6-1 8-9Z"/>
+    <!-- Hoodie, backpack straps and drawstrings -->
+    <path fill="#7450eb" d="M14 171q3-36 33-46-15-14 1-27h66q15 12 0 27 30 10 33 46Z"/>
+    <path fill="#ffbd32" d="M26 167q1-29 12-39l14 6q-10 12-9 32Zm108 0q-1-29-12-39l-14 6q10 12 9 32Z"/>
+    <path fill="#ae98ff" d="M43 125q10 13 37 18 24-4 37-18l-8-12H51Z"/>
+    <path d="M70 143v12m20-12v12" stroke="#fff" stroke-width="4"/>
+    <g transform="rotate(-6 80 80)">
+      <!-- Ears and cheeks -->
+      <path fill="#bb724b" d="M32 79C9 75 14 39 36 45Q47 48 48 60M128 79C151 75 146 39 124 45Q113 48 112 60"/>
+      <path d="M26 58q0-5 7-4m101 4q0-5-7-4" stroke="#f9b187"/>
+      <path fill="#cd8353" d="M33 75C34 43 56 33 80 33s46 10 47 42c21 32-9 55-47 55S12 107 33 75Z"/>
+      <path fill="#ffdcaa" stroke="none" d="M31 95q10-10 27-2 22-17 44 0 17-8 27 2c-1 19-23 33-49 33S32 114 31 95Z"/>
+      <!-- Cap -->
+      <circle cx="79" cy="19" r="6" fill="#ffbd32"/>
+      <path fill="#7953eb" d="M34 59Q37 19 80 19q43 0 46 40Z"/>
+      <path d="M58 49q0-19 16-27" stroke="#ab94ff" stroke-width="3"/>
+      <path fill="#4e31ae" d="M33 58c21-10 74-10 94 0q7 6-3 9-44-8-88 0-10-3-3-9Z"/>
+      <path fill="#ffce53" stroke="none" d="M84 24q2 10 12 12-10 2-12 12-2-10-12-12 10-2 12-12Z"/>
+      <!-- Eyes, muzzle and two front teeth -->
+      <g stroke="none">
+        <ellipse cx="56" cy="81" rx="5" ry="7" fill="#281d40"/>
+        <ellipse cx="104" cy="81" rx="5" ry="7" fill="#281d40"/>
+        <circle cx="57" cy="78" r="1.7" fill="white"/>
+        <circle cx="105" cy="78" r="1.7" fill="white"/>
+        <ellipse cx="45" cy="94" rx="8" ry="4.5" fill="#fc9080"/>
+        <ellipse cx="115" cy="94" rx="8" ry="4.5" fill="#fc9080"/>
+      </g>
+      <path fill="white" stroke-width="3" d="M69 101h22v11q0 5-5 5H74q-5 0-5-5Zm11 1v14"/>
+      <path fill="#fff1d2" stroke-width="3" d="M80 88c-17-4-25 9-17 15q8 6 17-2 9 8 17 2c8-6 0-19-17-15Z"/>
+      <path fill="#281d40" stroke="none" d="M70 88c0-7 20-7 20 0q0 5-10 9-10-4-10-9Z"/>
+      <path d="M80 95v6" stroke-width="3"/>
+    </g>
+  </g>
+</svg>

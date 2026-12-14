@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <style>
+    g[id] { display: none }
+    g:target { display: inline }
+  </style>
+  <defs>
+    <pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M0 1h4" stroke="#fff7e7" stroke-width="1"/>
+    </pattern>
+    <pattern id="squares" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M0 0h28v28H0zm28 28h28v28H28z" fill="#24233d"/>
+    </pattern>
+    <path id="blade" d="M80 80 27-30H72Z"/>
+    <path id="arc" d="M-16 146Q80-70 176 146"/>
+    <ellipse id="ring" cx="80" cy="80" rx="94" ry="28"/>
+    <path id="leaf" d="M0 0Q-12-48-72-56Q-72-2 0 0Z"/>
+    <path id="wave" d="M-5 22C38-4 56 115 90 85S141-23 170 29"/>
+  </defs>
+
+  <g id="gathering">
+    <path fill="#f7c1ad" d="M0 0h160v160H0z"/>
+    <circle cx="14" cy="42" r="73" fill="#b83340"/>
+    <circle cx="144" cy="128" r="79" fill="#e86f3e"/>
+    <circle cx="99" cy="47" r="47" fill="#ffd59a"/>
+    <path fill="#60233e" d="M0 160V73a87 87 0 0 1 87 87Z"/>
+    <circle cx="55" cy="114" r="55" fill="url(#lines)"/>
+  </g>
+
+  <g id="aperture">
+    <path fill="#112b3d" d="M0 0h160v160H0z"/>
+    <circle cx="80" cy="80" r="75" fill="#508a97"/>
+    <g fill="#c4e5df">
+      <use href="#blade"/><use href="#blade" transform="rotate(45 80 80)"/>
+      <use href="#blade" transform="rotate(90 80 80)"/><use href="#blade" transform="rotate(135 80 80)"/>
+      <use href="#blade" transform="rotate(180 80 80)"/><use href="#blade" transform="rotate(225 80 80)"/>
+      <use href="#blade" transform="rotate(270 80 80)"/><use href="#blade" transform="rotate(315 80 80)"/>
+    </g>
+    <circle cx="80" cy="80" r="38" fill="#112b3d"/>
+    <circle cx="80" cy="80" r="21" fill="#ffa359"/>
+  </g>
+
+  <g id="board">
+    <path fill="#e1d8c7" d="M0 0h160v160H0z"/>
+    <path fill="url(#squares)" transform="rotate(24 80 80)" d="M-36-36h232v232H-36z"/>
+    <circle cx="102" cy="66" r="47" fill="#bd4e36"/>
+    <path fill="#161328" d="M102 19a47 47 0 0 1 0 94Z"/>
+  </g>
+
+  <g id="field">
+    <path fill="#005449" d="M0 0h160v160H0z"/>
+    <g transform="rotate(-36 80 80)" fill="none">
+      <path stroke="#73c6a0" stroke-width="36" d="M-36 20h232M-36 93h232M-36 166h232"/>
+      <path stroke="#fbf2df" stroke-width="2" d="M80-50v260M-18 22h43v116h-43"/>
+      <circle cx="80" cy="80" r="40" stroke="#fbf2df" stroke-width="2"/>
+    </g>
+    <circle cx="114" cy="58" r="19" fill="#e8f18f"/>
+  </g>
+
+  <g id="pages">
+    <path fill="#522b37" d="M0 0h160v160H0z"/>
+    <path fill="#cb6847" d="M0 20 80 64 160 20v160H0Z"/>
+    <path fill="#f7deac" d="M0 75 80 119V64L0 20Zm160-55L80 64v55l80-44Z"/>
+    <path fill="#e29563" d="M80 64V6l80-44v58Z"/>
+    <path fill="url(#lines)" d="M80 119 160 75v85H80Z"/>
+    <path fill="#2f202e" d="M80 119 0 75v85h80Z"/>
+  </g>
+
+  <g id="geometry">
+    <path fill="#173e81" d="M0 0h160v160H0z"/>
+    <g stroke="#c6e3ff" fill="none" stroke-width="1.7">
+      <use href="#ring"/><use href="#ring" transform="rotate(20 80 80)"/>
+      <use href="#ring" transform="rotate(40 80 80)"/><use href="#ring" transform="rotate(60 80 80)"/>
+      <use href="#ring" transform="rotate(80 80 80)"/><use href="#ring" transform="rotate(100 80 80)"/>
+      <use href="#ring" transform="rotate(120 80 80)"/><use href="#ring" transform="rotate(140 80 80)"/>
+      <use href="#ring" transform="rotate(160 80 80)"/>
+    </g>
+    <circle cx="80" cy="80" r="18" fill="#f6c97c"/>
+  </g>
+
+  <g id="pixels">
+    <path fill="#231c43" d="M0 0h160v160H0z"/>
+    <path fill="#8877d8" d="M0 0h128v32H96v32H64v32H32v32H0Z"/>
+    <path fill="#c5bbff" d="M0 0h64v32H32v32H0Zm96 160v-32h32V96h32v64Z"/>
+    <path fill="#e9a766" d="M128 32h32v32h-32ZM64 96h32v32H64Z"/>
+  </g>
+
+  <g id="orbit">
+    <path fill="#191934" d="M0 0h160v160H0z"/>
+    <circle cx="75" cy="79" r="55" fill="#8075bd"/>
+    <circle cx="55" cy="66" r="48" fill="#191934"/>
+    <g transform="rotate(-33 80 80)" fill="none" stroke="#ccc8ef">
+      <use href="#ring"/><use href="#ring" y="6"/><use href="#ring" y="12"/>
+    </g>
+    <circle cx="120" cy="29" r="10" fill="#ffd699"/>
+  </g>
+
+  <g id="signal">
+    <path fill="#133c43" d="M0 0h160v160H0z"/>
+    <path stroke="#85dbcb" stroke-width="9" fill="none" d="M10-5v42l73 73v60M30-5v33l73 73v69M50-5v25l73 73v77M70-5v17l73 73v85"/>
+    <path fill="#ff9366" d="M104 18h39v39h-39ZM14 103h39v39H14Z"/>
+  </g>
+
+  <g id="botanical">
+    <path fill="#cbdbaf" d="M0 0h160v160H0z"/>
+    <g fill="#164938" transform="translate(80 64)">
+      <use href="#leaf"/><use href="#leaf" y="55"/><use href="#leaf" y="110"/>
+      <g transform="scale(-1 1)" fill="#59805c">
+        <use href="#leaf" y="-25"/><use href="#leaf" y="30"/><use href="#leaf" y="85"/>
+      </g>
+    </g>
+    <circle cx="121" cy="46" r="20" fill="#ef9a42"/>
+  </g>
+
+  <g id="contour">
+    <path fill="#a5d2cf" d="M0 0h160v160H0z"/>
+    <circle cx="111" cy="47" r="30" fill="#fff3ca"/>
+    <path fill="#317576" d="M0 114 60 34 148 160H0Z"/>
+    <path fill="#153f4a" d="M0 160 125 61 160 90v70Z"/>
+    <path fill="url(#lines)" d="M30 160 160 82v78Z"/>
+  </g>
+
+  <g id="rhythm">
+    <path fill="#962735" d="M0 0h160v160H0z"/>
+    <g stroke="#ffb590" fill="none" stroke-width="4">
+      <use href="#wave"/><use href="#wave" y="10"/><use href="#wave" y="20"/>
+      <use href="#wave" y="30"/><use href="#wave" y="40"/><use href="#wave" y="50"/>
+      <use href="#wave" y="60"/><use href="#wave" y="70"/><use href="#wave" y="80"/>
+    </g>
+  </g>
+
+  <g id="dialogue">
+    <path fill="#e8cfbc" d="M0 0h160v160H0z"/>
+    <path fill="#643d77" d="M0 0a80 80 0 0 1 0 160ZM160 0a80 80 0 0 0 0 160Z"/>
+    <circle cx="80" cy="80" r="45" fill="#ef876d"/>
+    <path fill="#432047" d="M80 35a45 45 0 0 1 0 90Z"/>
+  </g>
+
+  <g id="dusk">
+    <path fill="#2e346b" d="M0 0h160v160H0z"/>
+    <circle cx="80" cy="85" r="49" fill="#ffca76"/>
+    <path fill="#171b43" d="M0 80h160v80H0Z"/>
+    <path fill="url(#lines)" d="M32 80h96l-48 85Z"/>
+  </g>
+
+  <g id="study">
+    <path fill="#efcc80" d="M0 0h160v160H0z"/>
+    <g fill="none" stroke="#493628" stroke-width="4">
+      <use href="#arc" y="-16"/><use href="#arc" y="-6"/><use href="#arc" y="4"/>
+      <use href="#arc" y="14"/><use href="#arc" y="24"/><use href="#arc" y="34"/>
+    </g>
+    <circle cx="80" cy="112" r="26" fill="#b54326"/>
+  </g>
+</svg>

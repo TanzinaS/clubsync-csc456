@@ -60,7 +60,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await navigate('#/', 'Campus Groups');
+  await navigate('#/', 'ClubSync');
 });
 
 afterAll(() => {

@@ -68,6 +68,27 @@ function followingEmptyState(nextEventExists) {
   return `<div class="empty-state">${icon('calendar')}<h2>No events from your clubs this week</h2><p>The clubs you follow have nothing scheduled for these dates.</p>${nextEventExists ? `<button class="button dark" data-week="next-event">Go to next event ${icon('arrow')}</button>` : '<a class="button dark" href="#/events">Browse all events</a>'}</div>`;
 }
 
+// A Monday-first month, centered on the month containing most of the selected week.
+function monthOverview(dates, today) {
+  const month = dates[3].slice(0, 7);
+  const first = startOfWeek(`${month}-01`);
+  const cells = [];
+  for (let i = 0; i < 42; i++) {
+    const date = addDays(first, i);
+    const inMonth = date.startsWith(month);
+    if (i >= 28 && i % 7 === 0 && !inMonth) break;
+    const selected = dates.includes(date);
+    cells.push(`<time datetime="${date}" class="${inMonth ? 'in-month' : 'adjacent'}${selected ? ' in-week' : ''}"${date === today ? ' aria-current="date"' : ''}>${Number(date.slice(-2))}</time>`);
+  }
+  return `<section class="month-overview" aria-label="Month overview">
+    <h2>${formatDay(dates[3], { month: 'long', year: 'numeric' })} ${icon('calendar')}</h2>
+    <div class="month-grid">
+      ${dates.map(date => `<span>${formatDay(date, { weekday: 'short' })}</span>`).join('')}
+      ${cells.join('')}
+    </div>
+  </section>`;
+}
+
 function calendarResults() {
   const events = shownEvents();
   const items = weekEvents(events, activeWeek);
@@ -83,39 +104,47 @@ function calendarResults() {
 
   if (followingOnly && !items.length) return followingEmptyState(nextEventExists);
 
-  return `<div class="week-calendar" aria-label="Weekly schedule">
-      <div class="calendar-header">
-        <div></div>
-        ${dates.map(date => `<div class="calendar-day ${date === clockDay ? 'current-day' : ''}">
-          <span>${formatDay(date, { weekday: 'short' })}</span>
-          <strong ${date === clockDay ? 'aria-current="date"' : ''}>${formatDay(date, { day: 'numeric' })}</strong>
-        </div>`).join('')}
+  return `${monthOverview(dates, clockDay)}
+    <div class="planner">
+      <div class="planner-bar">
+        <h2>${formatDay(dates[0], { month: 'short', day: 'numeric' })} – ${formatDay(dates[6], { month: 'short', day: 'numeric', year: 'numeric' })}</h2>
+        <span class="calendar-zone">All times Eastern</span>
       </div>
 
-      <div class="calendar-body">
-        <div class="time-axis">
-          ${Array.from({ length: 14 }, (_, i) => `<span style="top:${i * 60}px">${(i + 9) % 12 || 12} ${i + 9 < 12 ? 'AM' : 'PM'}</span>`).join('')}
+      <div class="week-calendar" aria-label="Weekly schedule">
+        <div class="calendar-header">
+          <div></div>
+          ${dates.map(date => `<div class="calendar-day ${date === clockDay ? 'current-day' : ''}">
+            <span>${formatDay(date, { weekday: 'short' })}</span>
+            <strong ${date === clockDay ? 'aria-current="date"' : ''}>${formatDay(date, { day: 'numeric' })}</strong>
+          </div>`).join('')}
         </div>
 
-        ${dates.map(date => `<div class="day-column ${date === clockDay ? 'current-column' : ''}" aria-label="${formatDay(date, { weekday: 'long', month: 'long', day: 'numeric' })}">
-          ${items.filter(e => dayKey(e.start_time) === date).map(event => {
-            const start = Math.max(540, minutesOfDay(event.start_time));
-            const end = Math.min(1320, minutesOfDay(event.end_time));
+        <div class="calendar-body">
+          <div class="time-axis">
+            ${Array.from({ length: 14 }, (_, i) => `<span style="--start:${i * 60}">${(i + 9) % 12 || 12} ${i + 9 < 12 ? 'AM' : 'PM'}</span>`).join('')}
+          </div>
 
-            return `<button class="calendar-event ${categoryClass(event.category)}" data-event="${event.id}" style="top:${start - 540}px;height:${Math.max(30, end - start - 3)}px" aria-label="${h(event.title)}, ${formatTime(event.start_time)} to ${formatTime(event.end_time)}, ${h(event.location)}">
-              <strong>${h(event.title)}</strong>
-              <span>${formatTime(event.start_time)} to ${formatTime(event.end_time)}</span>
-              <span>${h(event.location)}</span>
-            </button>`;
-          }).join('')}
+          ${dates.map(date => `<div class="day-column ${date === clockDay ? 'current-column' : ''}" aria-label="${formatDay(date, { weekday: 'long', month: 'long', day: 'numeric' })}">
+            ${items.filter(e => dayKey(e.start_time) === date).map(event => {
+              const start = Math.max(540, minutesOfDay(event.start_time));
+              const end = Math.min(1320, minutesOfDay(event.end_time));
 
-          ${date === clockDay && showClock ? `<div class="now-line" style="top:${clockMinutes - 540}px" aria-label="Current time: ${formatTime(current)}"></div>` : ''}
-        </div>`).join('')}
+              return `<button class="calendar-event ${categoryClass(event.category)}" data-event="${event.id}" style="--start:${start - 540};--duration:${Math.max(30, end - start)}" aria-label="${h(event.title)}, ${formatTime(event.start_time)} to ${formatTime(event.end_time)}, ${h(event.location)}">
+                <strong>${h(event.title)}</strong>
+                <span>${formatTime(event.start_time)} to ${formatTime(event.end_time)}</span>
+                <span>${h(event.location)}</span>
+              </button>`;
+            }).join('')}
+
+            ${date === clockDay && showClock ? `<div class="now-line" style="--start:${clockMinutes - 540}" aria-label="Current time: ${formatTime(current)}"></div>` : ''}
+          </div>`).join('')}
+        </div>
       </div>
     </div>
 
     <div class="mobile-agenda">
-      <p class="agenda-label">Your week, at a glance</p>
+      <h2 class="agenda-label">Your week, at a glance</h2>
       ${items.length ? timeline(groupByDay(items)) : ''}
     </div>
 
@@ -147,16 +176,15 @@ export function calendarPage() {
         <h1>This week at CCNY</h1>
         <p class="calendar-subtitle" role="status" aria-live="polite">${calendarSummary()}</p>
       </div>
+      <div class="calendar-actions">
+        <button class="filter-pill calendar-filter" data-calendar-following aria-label="Following: show only events from clubs you follow" aria-pressed="${followingOnly}">Following</button>
+        <a class="button dark" href="#/events">Browse events ${icon('arrow')}</a>
+      </div>
       <div class="week-nav" aria-label="Calendar navigation">
         <button class="icon-button" data-week="-1" aria-label="Previous week">${icon('left')}</button>
         <button class="today-button" data-week="today">Today</button>
         <button class="icon-button" data-week="1" aria-label="Next week">${icon('right')}</button>
       </div>
-    </div>
-
-    <div class="calendar-context">
-      <span>All times Eastern</span>
-      <button class="filter-pill calendar-filter" data-calendar-following aria-label="Following: show only events from clubs you follow" aria-pressed="${followingOnly}">Following</button>
     </div>
 
     <div id="calendar-results">${calendarResults()}</div>

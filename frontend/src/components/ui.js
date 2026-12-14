@@ -14,7 +14,7 @@ const paths = {
 export const icon = name => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
 export const categoryClass = category => `category-${category.toLowerCase().replaceAll(' ', '-')}`;
 export const tag = category => `<span class="tag ${categoryClass(category)}">${h(category)}</span>`;
-export const logo = () => '<span class="logo-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+export const logo = () => '<span class="brand-mark" aria-hidden="true"></span>';
 export const avatar = club => `<span class="club-avatar ${categoryClass(club.category)}" aria-hidden="true">${h(club.name[0])}</span>`;
 
 // One follow control for club cards and event details. The label stays "Follow <club>"
@@ -64,7 +64,7 @@ export function eventCard(event) {
       <p class="event-location">${icon('pin')}<span>${h(event.location)}</span></p>
       ${tag(event.category)}
     </div>
-    <button class="event-thumb ${categoryClass(event.category)}" data-event="${event.id}" aria-label="View ${h(event.title)}" tabindex="-1">${h(event.title[0])}</button>
+    <button class="event-thumb event-art-${event.id} ${categoryClass(event.category)}" data-event="${event.id}" aria-label="View ${h(event.title)}" tabindex="-1"></button>
   </article>`;
 }
 
@@ -78,7 +78,7 @@ export function timeline(groups) {
 export function eventDetail(event) {
   return `<button class="icon-button dialog-close" data-close aria-label="Close event details">${icon('close')}</button>
     ${tag(event.category)}
-    <h2 id="dialog-title">${h(event.title)}</h2>
+    <h2 id="dialog-title" class="event-art-${event.id}">${h(event.title)}</h2>
     <div class="detail-club"><p class="club-byline">${avatar(event.club)} By ${h(event.club.name)}</p>${followControl(event.club)}</div>
     <div class="detail-info"><p>${icon('calendar')}<span>${formatDay(dayKey(event.start_time), { weekday: 'long', month: 'long', day: 'numeric' })}<br>${formatTime(event.start_time)} – ${formatTime(event.end_time)} ET</span></p>
     <p>${icon('pin')} ${h(event.location)}</p></div>

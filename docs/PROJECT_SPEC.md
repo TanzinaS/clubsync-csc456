@@ -65,7 +65,7 @@ Items tagged `[V1]` are confirmed for V1. **The other proposals below are not ap
 | Club discovery and club pages | `[Done]` | Searchable directory loads from the API (PR #120) | All 14 clubs (PR #122) | `[Post-V1]` `GET /api/clubs/{id}` and a club page. |
 | Event details view | `[Done]` | Detail dialog uses API-loaded data (PR #120) | Shared event format (PR #123) | None for V1. |
 | Follow / unfollow clubs | `[Done]` | Follow controls and current-user state (PR #147) | Supports all 14 clubs (PR #128); current user endpoint (PR #101) | `[Post-V1]` Per-user storage. |
-| Personalized events and calendar for a demo user | `[In Progress]` | Personalized service, Following feed and calendar implemented (PRs #150, #162, #169) | Personalized events use the shared event format (PR #129) | Final personalized testing (#72) remains. `[Post-V1]` Real users. |
+| Personalized events and calendar for a demo user | `[Done]` | Personalized service, Following feed and calendar implemented (PRs #150, #162, #169) | Personalized events use the shared event format (PR #129) | `[Post-V1]` Real users. |
 | Calendar export (.ics) | `[Done]` | Download works; final QA completed (#34) | Backend export implemented (PR #160) | None for V1. |
 | Authentication (sign-up, login, hashed passwords) | `[Not Started]` | Preview forms that send and save nothing | Nothing built | `[Post-V1]` See section 6. |
 
@@ -231,7 +231,7 @@ Owners come from the README and #57. Please correct anything that has changed. I
 - [x] Add follow and unfollow buttons, with state loaded through `GET /api/me` (PRs [#101](https://github.com/TanzinaS/clubsync-csc456/pull/101), [#147](https://github.com/TanzinaS/clubsync-csc456/pull/147))
 - [x] Complete the personalized feed, including empty states (PR [#162](https://github.com/TanzinaS/clubsync-csc456/pull/162)).
 - [x] Complete the personalized calendar (PR [#169](https://github.com/TanzinaS/clubsync-csc456/pull/169), #114).
-- [ ] Complete personalized feature testing ([#72](https://github.com/TanzinaS/clubsync-csc456/issues/72)).
+- [x] Complete personalized feature testing ([#72](https://github.com/TanzinaS/clubsync-csc456/issues/72)).
 - [x] Raise frontend test coverage and enforce coverage thresholds (PRs [#141](https://github.com/TanzinaS/clubsync-csc456/pull/141), [#142](https://github.com/TanzinaS/clubsync-csc456/pull/142))
 - [x] `[V1]` Read the API address from `VITE_API_BASE_URL` (PR [#116](https://github.com/TanzinaS/clubsync-csc456/pull/116))
 - [ ] `[Post-V1]` Build a single club page, with the club's info and events
@@ -297,9 +297,9 @@ Owners come from the README and #57. Please correct anything that has changed. I
 - [x] Update `tests/test_backend_server.py` for shared club and event data (#73). (PRs [#122](https://github.com/TanzinaS/clubsync-csc456/pull/122), [#123](https://github.com/TanzinaS/clubsync-csc456/pull/123), [#128](https://github.com/TanzinaS/clubsync-csc456/pull/128), [#129](https://github.com/TanzinaS/clubsync-csc456/pull/129))
 - [x] Add Playwright end-to-end testing infrastructure (PR [#143](https://github.com/TanzinaS/clubsync-csc456/pull/143)).
 - [x] Add post-deployment smoke testing (PR [#144](https://github.com/TanzinaS/clubsync-csc456/pull/144)).
-- [ ] Complete remaining V1 testing ([#72](https://github.com/TanzinaS/clubsync-csc456/issues/72), [#77](https://github.com/TanzinaS/clubsync-csc456/issues/77), [#35](https://github.com/TanzinaS/clubsync-csc456/issues/35)).
+- [ ] Complete remaining V1 testing ([#77](https://github.com/TanzinaS/clubsync-csc456/issues/77), [#35](https://github.com/TanzinaS/clubsync-csc456/issues/35)).
 - [x] Add frontend interaction tests (PR [#152](https://github.com/TanzinaS/clubsync-csc456/pull/152)).
-- [ ] Complete personalized feature testing ([#72](https://github.com/TanzinaS/clubsync-csc456/issues/72)).
+- [x] Complete personalized feature testing ([#72](https://github.com/TanzinaS/clubsync-csc456/issues/72)).
 - [x] Complete calendar export verification ([#34](https://github.com/TanzinaS/clubsync-csc456/issues/34)).
 - [x] Enforce the 95% backend coverage gate (PR [#141](https://github.com/TanzinaS/clubsync-csc456/pull/141)). PR [#157](https://github.com/TanzinaS/clubsync-csc456/pull/157) passed with 97% coverage. Latest local verification passed with 98% coverage.
 - [ ] Complete the full demo verification ([#35](https://github.com/TanzinaS/clubsync-csc456/issues/35)).
@@ -351,11 +351,11 @@ Owners come from the README and #57. Please correct anything that has changed. I
 4. **Serve the shared data — completed.** Backend routes use shared club and event data, with updated endpoint tests (PRs #122, #123, #128, #129).
 5. **Connect the frontend to the API — completed.** Frontend data loading uses the backend API (PRs #116, #120).
 6. **Deploy a first version — completed.** Frontend on Vercel and backend on Render.
-7. **Add follows and personalization — implemented.** Follow controls, Following feed and personalized calendar (PRs #147, #162, #169). Remaining QA is tracked in #72.
+7. **Add follows and personalization — implemented.** Follow controls, Following feed and personalized calendar (PRs #147, #162, #169). Personalized feature testing is complete (#72).
 8. **Database persistence (#158) — completed in PR #161.** Store clubs, events, the shared demo user, and follows in the database. Production database integration was completed in PR #164 (#159). `[Post-V1]` Real accounts, sign-up, login, and protected endpoints remain deferred.
 9. **Production setup — implemented.** Restricted CORS, health checks, error logging and production PostgreSQL (PRs #125, #126, #164). `[Post-V1]` Automated deployment.
 10. **Replace sample data and run the final test.** Bring in real or refreshed data, run the complete demo test (#35), and prepare the demo (#5).
 
-**What can proceed in parallel now:** Documentation synchronization (#136) for merged features. The Following feed (#113) is complete. Personalized testing (#72) can now proceed following the merge of PR #169 (#114).
+**What can proceed in parallel now:** Documentation synchronization (#136) for merged features. The Following feed (#113) is complete. Personalized calendar (#114) and personalized feature testing (#72) are complete.
 
 **Verified CI baseline (PR #154):** The final pull-request CI run at `c7b80af`, subsequently merged into main at `3d45e50`, passed 115 backend tests with 98% coverage and 160 frontend tests with 93.60% statements, 88.77% branches, 95.71% functions, and 95.17% lines. All coverage gates and the frontend production build passed. These are historical CI results. [CI evidence](https://github.com/TanzinaS/clubsync-csc456/pull/154/checks).

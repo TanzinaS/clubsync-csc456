@@ -5,7 +5,7 @@ import { isUpcoming } from './events.js';
 
 export function clubsPage() {
   return `<section class="page clubs-page">
-    <div class="clubs-intro"><p class="eyebrow">Find your people</p><h1>A place for every interest.</h1><p>Discover your community, try something new, and make campus your own.</p></div>
+    <div class="clubs-intro"><p class="eyebrow">Find your people</p><h1>A place for <em>every interest.</em></h1><p>Discover your community, try something new, and make campus your own.</p></div>
     <div class="club-directory-tools"><label class="search-box">${icon('search')}<input id="club-search" type="search" placeholder="Search clubs and interests…" aria-label="Search clubs and interests"></label>
     <label class="club-select"><span class="sr-only">Club category</span><select id="club-category"><option value="All">All categories</option>${CATEGORIES.map(c => `<option>${c}</option>`).join('')}</select></label></div>
     <p class="results-count" id="clubs-count" role="status" aria-live="polite"></p>

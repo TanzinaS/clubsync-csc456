@@ -25,7 +25,11 @@ const route = () => (location.hash.slice(1) || '/').split('?');
 
 function renderHeader(path) {
   document.querySelector('#header').innerHTML = `<div class="nav-inner"><a class="brand" href="#/" aria-label="ClubSync · CCNY home">${logo()}<span>ClubSync</span><span class="brand-campus">· CCNY</span></a>
-    <nav aria-label="Main navigation">${['Events', 'Clubs', 'Following', 'Calendar'].map(label => `<a href="#/${label.toLowerCase()}" ${path === '/' + label.toLowerCase() ? 'class="active" aria-current="page"' : ''}>${label}</a>`).join('')}<span class="nav-divider"></span><a class="nav-signin" href="#/signin" ${['/signin', '/signup'].includes(path) ? 'aria-current="page"' : ''}>Sign in</a></nav></div>`;
+    <nav aria-label="Main navigation">
+      <a href="#/" ${path === '/' ? 'class="active" aria-current="page"' : ''}>Home</a>
+      ${['Events', 'Clubs', 'Following', 'Calendar'].map(label => `<a href="#/${label.toLowerCase()}" ${path === '/' + label.toLowerCase() ? 'class="active" aria-current="page"' : ''}>${label}</a>`).join('')}
+      <span class="nav-divider"></span><a class="nav-signin" href="#/signin" ${['/signin', '/signup'].includes(path) ? 'aria-current="page"' : ''}>Sign in</a>
+    </nav></div>`;
 }
 
 function render() {

@@ -46,7 +46,7 @@ h1, h2, h3 { letter-spacing: -.035em; }
   max-width: 1352px; min-height: 62px; margin: auto; padding: 9px 32px;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
 }
-body:has(.home-main, .auth-page) .nav-inner { max-width: 1450px; padding-inline: 4vw; }
+body:has(.home-main, .auth-page, .events-page, .clubs-page) .nav-inner { max-width: 1450px; padding-inline: 4vw; }
 body:has(.calendar-page) .nav-inner { max-width: 1536px; padding-inline: 2.6vw; }
 .nav-inner .brand-mark, .nav-divider { display: none; }
 .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 21px; letter-spacing: -.045em; white-space: nowrap; }
@@ -75,7 +75,7 @@ nav .nav-signin:hover, .button.primary:hover { background: #4921ae; color: white
 .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; color: var(--violet); }
 
 /* Campus dashboard */
-body:has(.home-main, .auth-page) { --quad: url('../assets/hero/ccny-quad.jpg'); background: #cbe7ff; }
+body:has(.home-main, .auth-page, .events-page, .clubs-page) { --quad: url('../assets/hero/ccny-quad.jpg'); background: #cbe7ff; }
 .home-main {
   color: #131721;
   background: linear-gradient(#cbe7ff 0%, #cbe7ff 44%, #cbe7ffdb 55%, transparent 78%),
@@ -95,14 +95,18 @@ body:has(.home-main, .auth-page) { --quad: url('../assets/hero/ccny-quad.jpg'); 
 .home-label a { margin-left: auto; display: flex; gap: 6px; align-items: center; font-size: 14px; letter-spacing: -.015em; }
 .home-label a:hover { text-decoration: underline; }
 .home-label svg { width: 17px; }
-.hero-content .home-label { font: 500 clamp(19px, 1.75vw, 26px)/1.1 Georgia, serif; letter-spacing: -.05em; }
-.campus-sun {
+.hero-content .home-label, .page-heading p, .clubs-intro .eyebrow {
+  font: 500 clamp(19px, 1.75vw, 26px)/1.1 Georgia, serif; letter-spacing: -.05em;
+}
+.campus-sun, .page-heading p::before, .clubs-intro .eyebrow::before {
   flex: none; width: 32px; height: 32px; border-radius: 50%;
   background: repeating-conic-gradient(currentColor 0 15deg, transparent 15deg 30deg);
   mask-image: radial-gradient(transparent 20%, black 22%);
 }
-.hero h1 { font-size: clamp(42px, 4.1vw, 65px); letter-spacing: -.065em; line-height: 1.01; text-wrap: balance; }
-.hero h1 em { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.055em; }
+.hero h1, .page .page-heading h1, .page .clubs-intro h1 {
+  font-size: clamp(42px, 4.1vw, 65px); letter-spacing: -.065em; line-height: 1.01; text-wrap: balance;
+}
+.hero h1 em, .page-heading em, .clubs-intro em { font-family: Georgia, serif; font-weight: 400; letter-spacing: -.055em; }
 .hero-actions { display: grid; justify-items: start; gap: 32px; margin-top: 25px; }
 .hero-actions .button { background: #15141f; min-height: 44px; padding: 11px 19px; }
 .campus-counts {
@@ -158,49 +162,63 @@ body:has(.home-main, .auth-page) { --quad: url('../assets/hero/ccny-quad.jpg'); 
 
 .page { max-width: 1352px; margin: 0 auto; padding: 32px 32px 76px; }
 .page h1 { font-size: clamp(34px, 3vw, 44px); line-height: 1.1; font-weight: 700; letter-spacing: -.045em; }
-body:has(.events-page, .clubs-page) {
-  --background: #eff6fd; --ink: #192443; --muted: #52617b; --border: #dbe5f1;
-  background: var(--background); color: var(--ink);
+/* Carry the campus skyline through the top of each directory. */
+main:has(.events-page, .clubs-page) {
+  --background: #eff6fd; --ink: #131721; --muted: #474958; --border: #dbe5f1;
+  --paper-shadow: 0 3px 5px #304f7406, 0 12px 34px -16px #304f7433;
+  color: var(--ink); position: relative; isolation: isolate;
+  background: linear-gradient(#cbe7ff, var(--background) 430px);
 }
-.events-page { max-width: 1140px; }
+main:has(.events-page, .clubs-page)::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  top: 0; right: max(0px, (100% - 1700px) / 2); height: 220px; width: min(56%, 960px);
+  background: var(--quad) right bottom / max(100%, 870px) auto no-repeat;
+  mask-image: linear-gradient(to right, transparent 11%, black 47% var(--skyline-end, 100%), transparent),
+              linear-gradient(transparent, black 48%, black 73%, transparent 97%);
+  mask-composite: intersect;
+}
+@media (min-width: 1701px) {
+  main:has(.events-page, .clubs-page)::before { --skyline-end: 84%; }
+}
+.events-page, .clubs-page { max-width: 1450px; padding: 26px 4vw 76px; }
 .page-heading, .clubs-intro {
-  display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 10px 32px;
-  padding: 10px 0 24px; border-bottom: 1px solid #25355040;
+  display: flex; flex-direction: column; align-items: flex-start;
+  min-height: 190px; padding: 10px 0 40px;
 }
-.clubs-intro .eyebrow { grid-column: 1 / -1; font-size: 11px; color: var(--muted); }
-.clubs-intro > p:last-child { max-width: 36ch; align-self: center; }
-:is(.page-heading, .clubs-intro) h1, .calendar-heading h1 {
+.page-heading p, .clubs-intro .eyebrow {
+  order: -1; display: flex; align-items: center; gap: 10px; min-height: 32px;
+  margin-bottom: 18px; color: inherit; text-transform: none; text-wrap: balance;
+}
+.page-heading p::before, .clubs-intro .eyebrow::before { content: ''; }
+.clubs-intro > p:last-child { max-width: 48%; margin-top: 12px; color: var(--muted); line-height: 1.45; text-wrap: balance; }
+.calendar-heading h1 {
   font-family: Georgia, 'Times New Roman', serif; font-weight: 400;
   letter-spacing: -.035em; text-wrap: balance;
 }
-:is(.page-heading, .clubs-intro) h1 { font-size: clamp(43px, 5vw, 68px); line-height: 1.05; }
-.page-heading p, .clubs-intro > p:last-child { color: var(--muted); font-size: 16px; line-height: 1.45; text-wrap: balance; }
 .events-page .empty-state {
   background: #ffffff78; border: 1px solid white; border-radius: 24px;
   box-shadow: var(--paper-shadow); text-wrap: balance;
 }
-.filters { margin: 24px 0 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 26%); gap: 14px; }
+.filters { margin-bottom: 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 26%); gap: 14px; }
 .search-box { display: flex; align-items: center; gap: 12px; background: white; border: 1px solid var(--border); border-radius: 14px; padding: 0 15px; color: var(--muted); width: 100%; min-height: 47px; box-shadow: 0 1px 2px #3b256202; }
 .search-box:focus-within { border-color: #a28ad8; box-shadow: 0 0 0 3px #8453df12; }
-.search-box input { border: 0; outline: 0; background: none; padding: 13px 0; color: var(--ink); min-width: 0; width: 100%; font-size: 16px; }
+.search-box input { border: 0; outline: 0; background: none; padding: 13px 0; color: var(--ink); min-width: 0; width: 100%; font-size: 16px; text-overflow: ellipsis; }
 input::placeholder { color: #746f84; }
 .filter-row { display: contents; }
 .category-filters { display: flex; gap: 8px; flex-wrap: wrap; grid-area: 2 / 1 / 3 / -1; }
-.category-filters .filter-pill { border-radius: 9px; }
-.category-filters .filter-pill[aria-pressed='false'] { background: #ffffff85; border-color: #cfdbea; }
+.category-filters .filter-pill[aria-pressed='false'] { background: #ffffffa1; border-color: transparent; }
 .filter-pill[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: white; }
 .filter-pill:hover { box-shadow: inset 0 0 0 1px var(--accent, var(--violet)); }
 .club-select { min-width: 0; }
 .club-select select { width: 100%; color: var(--ink); background: white; border: 1px solid var(--border); border-radius: 14px; height: 48px; padding: 0 30px 0 15px; cursor: pointer; text-overflow: ellipsis; }
 /* Event timeline */
 .timeline { display: flex; flex-direction: column; gap: 24px; }
-.following-page .timeline { margin-top: 32px; }
+.following-page .timeline { max-width: 1120px; }
 .timeline-day { display: grid; grid-template-columns: 178px minmax(0, 1fr); gap: 18px; }
 .date-label { padding-top: 14px; display: flex; flex-direction: column; gap: 4px; line-height: 1.4; }
 .date-label strong { font-size: 21px; letter-spacing: -.04em; }
 .date-label span { color: var(--muted); font-size: 15px; }
-.day-events { position: relative; border-left: 1px solid var(--border); padding-left: 26px; display: flex; flex-direction: column; gap: 15px; }
-.day-events::before { content: ''; position: absolute; left: -4px; top: 24px; width: 7px; height: 7px; background: var(--ink); border-radius: 50%; box-shadow: 0 0 0 5px var(--background); }
+.day-events { display: flex; flex-direction: column; gap: 15px; }
 .event-card, .club-card { min-width: 0; background: white; border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--paper-shadow); }
 .event-card { padding: 16px; display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 24px; }
 .event-card, .club-card { transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
@@ -246,6 +264,49 @@ a.club-byline:hover { color: var(--violet); }
 .event-thumb { flex: none; align-self: center; width: 126px; padding: 0; }
 .event-thumb:hover { filter: brightness(1.06); }
 .sample-note { margin-top: 30px; text-align: center; color: var(--muted); font-size: 13px; }
+/* Give the desktop filters the same rhythm as Explore by interest on Home. */
+@media (min-width: 961px) {
+  .events-page:not(.following-page) {
+    display: grid; align-items: start; grid-template-columns: clamp(272px, 22vw, 320px) minmax(0, 1fr);
+    column-gap: clamp(28px, 4vw, 64px);
+  }
+  .page-heading { grid-column: 1 / -1; }
+  .sample-note { grid-column: 2; }
+  .filters { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .filters .search-box { gap: 8px; padding-inline: 12px; }
+  .filters .search-box input { font-size: 14px; }
+  .category-filters { grid-area: auto; order: 1; flex-direction: column; gap: 0; margin-top: 10px; }
+  .category-filters .filter-pill {
+    padding: 12px 14px; border-radius: 12px; font-size: 15px; gap: 12px;
+  }
+  .category-filters .filter-pill[aria-pressed='false'] {
+    background: none; color: var(--ink); border-bottom-color: #283c5c22; border-radius: 0;
+  }
+  .category-filters .filter-pill::before {
+    display: block; width: 10px; height: 10px; background: var(--accent, #ffd359);
+    box-shadow: 0 0 0 4px #ffffff99; margin-inline: 3px;
+  }
+  .category-filters .filter-pill[aria-pressed='false']:hover { background: #ffffff80; box-shadow: none; }
+}
+@media (min-width: 781px) {
+  .events-page .timeline-day { grid-template-columns: clamp(112px, 10vw, 145px) minmax(0, 1fr); }
+  .events-page .date-label strong { font-size: 19px; }
+  .events-page .event-card { border-color: transparent; border-radius: 22px; gap: 20px; padding-right: 22px; }
+  .events-page .event-copy {
+    flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'title title category' 'time time time' 'club place place'; gap: 10px;
+  }
+  .events-page h3 { grid-area: title; margin: 0; font-size: 21px; }
+  .events-page .tag { grid-area: category; justify-self: end; }
+  .events-page .event-copy time {
+    grid-area: time; color: var(--muted); font-weight: 500; padding-bottom: 14px;
+    border-bottom: 1px solid #edecf1;
+  }
+  .events-page .club-byline { grid-area: club; color: var(--ink); font-weight: 600; justify-self: start; }
+  .events-page .club-byline:hover { color: var(--violet); }
+  .events-page .event-location { grid-area: place; max-width: 22ch; justify-self: end; }
+}
+.events-page :is(.event-location, .club-byline) { overflow-wrap: anywhere; }
 .empty-state { padding: 65px 24px; text-align: center; background-image: radial-gradient(#d9d1e6 1px, transparent 1px); background-size: 24px 24px; border-radius: 14px; }
 .empty-state > svg { width: 32px; height: 32px; color: var(--violet); margin-bottom: 16px; }
 .empty-state h2 { font-size: 24px; }
@@ -267,8 +328,7 @@ a.club-byline:hover { color: var(--violet); }
 .follow-error { color: #b3261e; font-size: 13px; }
 .detail-club { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 /* Club directory */
-.clubs-page { max-width: 1248px; }
-.club-directory-tools { margin-top: 24px; display: flex; align-items: center; gap: 14px; }
+.club-directory-tools { display: flex; align-items: center; gap: 14px; }
 .club-directory-tools .club-select { flex: 0 0 25%; }
 .results-count { margin: 26px 0 16px; font-weight: 600; font-size: 15px; color: var(--muted); }
 .club-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
@@ -314,9 +374,9 @@ a.club-byline:hover { color: var(--violet); }
 .club-card > p { margin: 10px 0 22px; color: var(--muted); font-size: 15px; line-height: 1.55; flex: 1; }
 .club-card-bottom { border-top: 1px solid #f0ebf7; padding-top: 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
 .club-card-bottom > span { color: var(--muted); }
-.club-card-bottom a { display: flex; gap: 6px; align-items: center; color: var(--violet); font-weight: 600; }
+.club-card-bottom a { display: flex; gap: 6px; align-items: center; font-weight: 600; }
 .club-card-bottom a:hover { text-decoration: underline; }
-.club-card-bottom svg { width: 16px; }
+.club-card-bottom svg { width: 16px; transform: rotate(-35deg); }
 /* The week and agenda share the selected dates and the same event controls. */
 body:has(.calendar-page) {
   --glass-edge: inset 0 1.5px 1px #ffffffeb, inset 1px 0 1px #ffffff8c,
@@ -467,8 +527,7 @@ body:has(.calendar-page) {
 .mobile-agenda .timeline-day + .timeline-day { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); }
 .mobile-agenda .date-label { padding: 0; flex-direction: row; align-items: baseline; gap: 5px; }
 .mobile-agenda .date-label strong, .mobile-agenda .date-label span { font-size: 12px; color: var(--muted); letter-spacing: 0; }
-.mobile-agenda .day-events { border: none; padding: 0; gap: 0; }
-.mobile-agenda .day-events::before { display: none; }
+.mobile-agenda .day-events { gap: 0; }
 .calendar-page:has(.calendar-empty) .mobile-agenda, .calendar-page:has(.calendar-empty) .calendar-body { display: none; }
 .calendar-page:has(.calendar-empty) .month-overview { grid-row: 2 / 4; align-self: start; }
 .calendar-page:has(.calendar-empty) .planner { grid-row: 2; }
@@ -594,7 +653,8 @@ dialog h2 { font-size: 28px; line-height: 1.2; margin: 20px 0 17px; }
   .time-axis span { right: 6px; font-size: 11px; }
 }
 @media (max-width: 1160px) {
-  .timeline-day { grid-template-columns: 138px minmax(0, 1fr); }
+  .events-page .timeline-day { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .events-page .date-label { padding: 0; flex-direction: row; align-items: baseline; gap: 8px; }
   .club-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero { grid-template-columns: 1fr 1.3fr .85fr; }
   .hero h1 { font-size: 40px; }
@@ -646,6 +706,8 @@ dialog h2 { font-size: 28px; line-height: 1.2; margin: 20px 0 17px; }
 @media (max-width: 960px) {
   .site-header::before { inset: 4px 6px; border-radius: 22px; }
   .page, .nav-inner { padding-inline: 20px; }
+  main:has(.events-page, .clubs-page)::before { width: 52%; background-position: 87% bottom; }
+  .clubs-intro h1 { max-width: 50%; }
   .nav-inner .brand { font-size: 18px; gap: 6px; }
   nav { gap: 18px; }
   nav a { font-size: 14px; }
@@ -673,7 +735,7 @@ dialog h2 { font-size: 28px; line-height: 1.2; margin: 20px 0 17px; }
 }
 @media (max-width: 780px) {
   .site-header { padding-block: 5px; }
-  body:has(.home-main, .calendar-page, .auth-page) .nav-inner { padding-inline: 20px; }
+  body:has(.home-main, .calendar-page, .auth-page, .events-page, .clubs-page) .nav-inner { padding-inline: 20px; }
   .brand { font-size: 19px; }
   .brand-mark { width: 36px; }
   .hero { display: block; padding: 12px 20px 38px; max-width: 550px; }
@@ -695,22 +757,21 @@ dialog h2 { font-size: 28px; line-height: 1.2; margin: 20px 0 17px; }
   .filter-pill { padding: 7px 10px; font-size: 13px; gap: 5px; }
   .page { padding: 18px 16px 42px; }
   .page h1 { font-size: 31px; }
-  .page-heading, .clubs-intro { grid-template-columns: 1fr; gap: 8px; padding: 10px 0 18px; }
-  :is(.page-heading, .clubs-intro) h1 { font-size: clamp(38px, 9vw, 48px); }
-  .page-heading p, .clubs-intro > p:last-child { font-size: 15px; max-width: none; }
-  .filters, .club-directory-tools { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  main:has(.events-page, .clubs-page)::before { display: none; }
+  .page-heading, .clubs-intro { padding: 8px 0 24px; min-height: auto; }
+  .page .page-heading h1, .page .clubs-intro h1 { max-width: none; font-size: clamp(38px, 9vw, 48px); }
+  .page-heading p, .clubs-intro .eyebrow { margin-bottom: 12px; }
+  .clubs-intro > p:last-child { max-width: none; font-size: 15px; }
+  .filters, .club-directory-tools { display: flex; flex-direction: column; gap: 10px; }
   .club-select { width: 100%; }
   .category-filters { gap: 6px; order: 1; }
   .timeline { gap: 27px; }
-  .following-page .timeline { margin-top: 24px; }
-  .timeline-day { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .date-label { padding: 0; flex-direction: row; align-items: baseline; gap: 8px; }
   .date-label strong { font-size: 18px; }
   .date-label span { font-size: 14px; }
-  .day-events { padding: 0; border: 0; }
-  .day-events::before { display: none; }
   .event-card { padding: 13px; gap: 15px; border-radius: 16px; }
   .event-card h3 { font-size: 18px; }
+  .events-page h3 { order: -1; }
+  .events-page .event-copy time { color: var(--muted); font-weight: 550; }
   .event-copy { padding: 0; gap: 6px 10px; }
   .event-copy time { font-size: 13px; }
   .club-byline, .event-location { font-size: 13px; gap: 7px; }

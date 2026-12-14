@@ -9,7 +9,7 @@ export function eventFilters(params) {
 export function eventsPage(params) {
   const filters = eventFilters(params);
   return `<section class="page events-page">
-    <div class="page-heading"><h1>Campus events</h1><p id="events-count" role="status" aria-live="polite"></p></div>
+    <div class="page-heading"><h1>Campus <em>events</em></h1><p id="events-count" role="status" aria-live="polite"></p></div>
     <div class="filters">
       <label class="search-box">${icon('search')}<input id="event-search" type="search" placeholder="Search events, clubs, places…" aria-label="Search events, clubs, places" value="${h(filters.search)}" autocomplete="off"></label>
       <div class="filter-row"><div class="category-filters" aria-label="Filter events by category">${['All', ...CATEGORIES].map(category => `<button class="filter-pill ${categoryClass(category)}" data-category="${category}" aria-pressed="${filters.category === category}">${category}</button>`).join('')}</div>

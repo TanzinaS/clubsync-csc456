@@ -2,7 +2,7 @@
 
 ClubSync is a web application that helps CCNY students discover campus club events and keep track of them in a personalized calendar.
 
-The frontend is branded **Campus Groups · CCNY**, with an events timeline, a club directory, and a weekly calendar.
+The frontend is branded **ClubSync · CCNY**, with an events timeline, a club directory, and a weekly calendar.
 
 **Course:** CSC 456 — Topics in Software Engineering
 

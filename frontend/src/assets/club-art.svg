@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120" fill="none" stroke="#242039" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5">
+  <style>
+    g[id] { display: none }
+    g:target { display: inline }
+  </style>
+  <defs>
+    <path id="glint" d="M0 -10Q1 -1 9 0Q1 1 0 10Q-1 1 -9 0Q-1 -1 0 -10" fill="white" stroke="none"/>
+  </defs>
+  <use href="#glint" x="29" y="32"/>
+  <use href="#glint" x="149" y="82"/>
+  <use href="#glint" transform="translate(48 93) scale(.6)"/>
+  <use href="#glint" transform="translate(128 14) scale(.65)"/>
+
+  <!-- Math Wizards -->
+  <g id="math" transform="rotate(-10 90 60)">
+    <path d="M38 95L72 14L126 95Z M61 80L75 48L97 80Z" fill="#ffda4e" fill-rule="evenodd"/>
+    <path d="M54 95v-6m12 6v-4m12 4v-6m12 6v-4m12 4v-6"/>
+    <path d="M96 34h39m-28 0q-1 18-8 31m24-31v22q0 11 11 5" stroke="#252446" stroke-width="12"/>
+    <path d="M96 34h39m-28 0q-1 18-8 31m24-31v22q0 11 11 5" stroke="#fff" stroke-width="5"/>
+  </g>
+
+  <!-- Gaming -->
+  <g id="gaming" transform="rotate(-12 90 60)">
+    <path d="M54 38Q64 28 77 36H103Q119 27 130 41Q140 53 144 83Q143 104 126 101L107 83H73L54 101Q34 103 36 83Q42 48 54 38Z" fill="#5735a9"/>
+    <path d="M51 33Q64 21 77 30H103Q119 21 130 35Q140 48 144 77Q143 98 126 95L107 77H73L54 95Q34 97 36 77Q41 44 51 33Z" fill="#fff"/>
+    <path d="M58 41h9v8h8v9h-8v8h-9v-8h-8v-9h8Z" fill="#4c4081"/>
+    <circle cx="111" cy="57" r="6" fill="#ff6687"/><circle cx="125" cy="45" r="6" fill="#72efcb"/>
+    <path d="M86 65h8"/>
+  </g>
+
+  <!-- Baking -->
+  <g id="baking" transform="rotate(9 90 60)">
+    <path d="M57 60h66l-9 42H66Z" fill="#f68e30"/>
+    <path d="M75 73l4 22m11-22v22m15-22-4 22"/>
+    <path d="M57 68Q43 54 61 47Q56 33 78 33Q79 24 95 22Q94 35 111 35Q125 37 119 48Q136 53 123 68Q116 75 107 67Q97 75 89 68Q80 76 72 68Q64 75 57 68Z" fill="#fff4df"/>
+    <path d="M72 52l6 2m25-8 5-3m-16 9 2 4" stroke="#ca5281"/>
+    <circle cx="90" cy="24" r="10" fill="#fa465a"/><path d="M92 19q0-9 10-12"/>
+  </g>
+
+  <!-- Photography -->
+  <g id="photo" transform="rotate(-9 90 60)">
+    <path d="M55 39v-8h14v8m8 0 6-13h23l7 13" fill="#ffd45b"/>
+    <rect x="42" y="37" width="96" height="60" rx="11" fill="#fff9e6"/>
+    <path d="M42 53h96v31H42Z" fill="#ff8647"/>
+    <circle cx="92" cy="67" r="25" fill="#fff"/><circle cx="92" cy="67" r="17" fill="#34305f"/>
+    <path d="M82 67q1-8 9-10" stroke="#89e9ef" stroke-width="5"/>
+    <path d="M118 45h8"/>
+  </g>
+
+  <!-- Astronomy -->
+  <g id="astronomy" transform="rotate(-25 90 60)">
+    <circle cx="90" cy="60" r="38" fill="#cfb3ff"/>
+    <path d="M61 37q25 7 56 1m-62 8q37 7 69 1M65 87q21-4 50 0" stroke="#9676d9"/>
+    <path d="M53 50C-15 55 39 78 91 77S196 56 127 50L128 57Q139 58 133 61C110 70 31 62 52 57Z" fill="#ffd963"/>
+    <use href="#glint" x="75" y="38"/>
+  </g>
+
+  <!-- Robotics -->
+  <g id="robot" transform="rotate(7 90 60)">
+    <path d="M90 34V18"/><circle cx="90" cy="15" r="7" fill="#f96461"/>
+    <rect x="40" y="51" width="100" height="26" rx="8" fill="#ffca3f"/>
+    <rect x="49" y="32" width="82" height="65" rx="16" fill="#f2ffff"/>
+    <rect x="58" y="44" width="64" height="31" rx="12" fill="#38345b"/>
+    <path d="M75 56v7m30-7v7" stroke="#81fddf" stroke-width="7"/>
+    <path d="M82 85q8 7 16 0"/>
+  </g>
+
+  <!-- Gardening -->
+  <g id="garden">
+    <path d="M90 106V57" stroke-width="5"/>
+    <path d="M89 98Q87 67 53 72Q53 100 89 98ZM92 99Q94 69 130 64Q129 99 92 99Z" fill="#aada4b"/>
+    <path d="M77 27C74 3 107 3 103 27C125 12 139 44 113 47C137 58 111 84 102 62C104 86 74 86 78 62C60 84 40 55 66 46C40 39 57 13 77 27Z" fill="#fff6e7"/>
+    <circle cx="90" cy="44" r="15" fill="#ffbd3a"/><path d="M85 44q5 7 10 0"/>
+  </g>
+
+  <!-- Climbing -->
+  <g id="hike">
+    <circle cx="119" cy="39" r="21" fill="#ffce57"/>
+    <path d="M33 97L80 17L128 97Z" fill="#536597"/>
+    <path d="M57 56L80 17L102 55L90 52L80 61L70 50Z" fill="white"/>
+    <path d="M81 97L118 47L151 97Z" fill="#47b697"/>
+    <path d="M104 66L118 47L132 68L122 66L116 71Z" fill="white"/>
+  </g>
+
+  <!-- Chess -->
+  <g id="chess" transform="rotate(8 90 60)">
+    <path d="M63 92Q60 84 78 70L91 57L65 66L54 53L72 29L65 18L82 22C119 20 126 57 119 91Z" fill="#fff6d9"/>
+    <path d="M87 24Q123 42 105 90H120Q137 27 87 24Z" fill="#ed9475"/>
+    <circle cx="77" cy="41" r="2.5" fill="#201d3b"/>
+    <path d="M64 90H117Q126 90 126 102H55Q55 90 64 90Z" fill="white"/>
+  </g>
+
+  <!-- Page Turners -->
+  <g id="books" transform="rotate(-8 90 60)">
+    <path d="M38 36Q63 29 90 43Q120 29 142 36V96Q113 90 90 101Q65 90 38 96Z" fill="#ef6c58"/>
+    <path d="M45 25Q67 23 90 37Q111 23 135 25V85Q106 84 90 96Q72 84 45 85Z" fill="#fff8e0"/>
+    <path d="M90 37V96M56 43l20 5M56 55l20 5M56 67l15 4M102 56l21-5m-21 17 15-4" stroke-width="2.5"/>
+    <path d="M111 28v21l8-7 6 4V26Z" fill="#f26b67"/>
+  </g>
+
+  <!-- Dominican Student Association -->
+  <g id="music" transform="rotate(12 90 60)">
+    <path d="M52 47V89C53 109 121 109 121 89V47Z" fill="#ef5865"/>
+    <path d="M53 70Q83 84 121 70V89C121 109 53 109 53 89Z" fill="#496dce"/>
+    <path d="M53 49L69 97L86 62L103 97L121 49" stroke="white"/>
+    <ellipse cx="86.5" cy="47" rx="34.5" ry="14" fill="#ffdf92"/>
+    <path d="M78 47L38 20M97 45L126 10" stroke-width="6"/>
+    <path d="M134 41v20m0-20 11-3"/><ellipse cx="128" cy="62" rx="6" ry="4" fill="#242039"/>
+  </g>
+
+  <!-- Debate -->
+  <g id="debate">
+    <path d="M44 73L48 56Q38 48 38 37C38 5 115 6 115 37C115 56 90 65 66 61Z" fill="#ffe358"/>
+    <path d="M59 34h35m-35 11h20"/>
+    <path d="M135 100L131 84Q142 76 142 65C142 32 66 32 66 65C66 84 91 92 113 88Z" fill="white"/>
+    <path d="M90 66h.1m14 0h.1m14 0h.1" stroke-width="7"/>
+  </g>
+
+  <!-- Hillel -->
+  <g id="hillel" transform="rotate(-7 90 60)">
+    <path d="M90 17L128 81H52ZM90 103L52 39H128Z" stroke-width="12"/>
+    <path d="M90 17L128 81H52ZM90 103L52 39H128Z" stroke="white" stroke-width="6"/>
+  </g>
+
+  <!-- Soccer -->
+  <g id="soccer" transform="rotate(12 90 60)">
+    <circle cx="90" cy="60" r="43" fill="white"/>
+    <path d="M90 42L107 55L100 75H80L73 55ZM79 20L90 27L102 20Q92 15 79 20M50 46L61 48L60 62L48 67ZM130 46L119 48L120 62L132 67ZM63 92L67 84L81 93L80 101ZM117 92L113 84L99 93L100 101Z" fill="#252138"/>
+    <path d="M90 27V42M61 48L73 55M107 55L119 48M67 84L80 75M100 75L113 84" stroke-width="2.5"/>
+  </g>
+</svg>

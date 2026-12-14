@@ -10,7 +10,7 @@ import { siteFooter } from './components/footer.js';
 import { homePage } from './pages/home.js';
 import { eventsPage, eventFilters, updateEventResults } from './pages/events.js';
 import { clubsPage, updateClubResults } from './pages/clubs.js';
-import { calendarPage, changeWeek, initCalendar } from './pages/calendar.js';
+import { calendarPage, changeWeek, initCalendar, setFollowStatus, toggleFollowingFilter, updateCalendarResults } from './pages/calendar.js';
 import { followingPage, loadFollowingFeed, updateFollowingResults, findFeedEvent } from './pages/following.js';
 import { authPage } from './pages/auth.js';
 
@@ -24,7 +24,7 @@ const SLOW_LOAD_MS = 5000;
 const route = () => (location.hash.slice(1) || '/').split('?');
 
 function renderHeader(path) {
-  document.querySelector('#header').innerHTML = `<div class="nav-inner"><a class="brand" href="#/" aria-label="Campus Groups · CCNY home">${logo()}<span>Campus Groups</span><span class="brand-campus">· CCNY</span></a>
+  document.querySelector('#header').innerHTML = `<div class="nav-inner"><a class="brand" href="#/" aria-label="ClubSync · CCNY home">${logo()}<span>ClubSync</span><span class="brand-campus">· CCNY</span></a>
     <nav aria-label="Main navigation">${['Events', 'Clubs', 'Following', 'Calendar'].map(label => `<a href="#/${label.toLowerCase()}" ${path === '/' + label.toLowerCase() ? 'class="active" aria-current="page"' : ''}>${label}</a>`).join('')}<span class="nav-divider"></span><a class="nav-signin" href="#/signin" ${['/signin', '/signup'].includes(path) ? 'aria-current="page"' : ''}>Sign in</a></nav></div>`;
 }
 
@@ -42,7 +42,7 @@ function render() {
   else if (path === '/calendar') main.innerHTML = calendarPage();
   else if (path === '/signin' || path === '/signup') main.innerHTML = authPage(path === '/signup');
   else main.innerHTML = '<section class="page empty-state"><h1>This path is a little quiet.</h1><p>Let’s find something happening on campus.</p><a class="button dark" href="#/events">Browse events</a></section>';
-  const titles = { '/': 'Campus Groups', '/events': 'Campus events', '/clubs': 'Campus clubs', '/following': 'Following', '/calendar': 'This week at CCNY', '/signin': 'Sign in', '/signup': 'Sign up' };
+  const titles = { '/': 'ClubSync', '/events': 'Campus events', '/clubs': 'Campus clubs', '/following': 'Following', '/calendar': 'This week at CCNY', '/signin': 'Sign in', '/signup': 'Sign up' };
   document.title = `${titles[path] || 'Page not found'} · CCNY`;
 }
 
@@ -68,8 +68,8 @@ async function handleFollow(button) {
 }
 
 // Keeps every follow button on screen (club cards and event details) in sync with the shared state,
-// and the Following feed filtered to the clubs followed right now, without refetching it.
-onFollowChange(() => { syncFollowButtons(); updateFollowingResults(); });
+// and the Following feed and calendar filter on the clubs followed right now, without refetching.
+onFollowChange(() => { syncFollowButtons(); updateFollowingResults(); updateCalendarResults(); });
 
 function authNotice(google = false) {
   const message = document.querySelector('#auth-message');
@@ -117,6 +117,7 @@ document.addEventListener('click', event => {
     main.innerHTML = calendarPage();
     main.querySelector(`[data-week="${target.dataset.week}"]`)?.focus({ preventScroll: true });
   }
+  if (target.hasAttribute('data-calendar-following')) toggleFollowingFilter();
   if (target.hasAttribute('data-google')) authNotice(true);
   if (target.hasAttribute('data-retry-load')) loadAndRender();
   if (target.hasAttribute('data-retry-following')) loadFollowingFeed();
@@ -140,9 +141,14 @@ setInterval(() => { if (currentRoute === '/calendar' && !dialog.open && !documen
 // Follows come from GET /api/me, so they survive a page refresh. They are not needed to
 // browse, so they load next to the directory with their own retries and never block it.
 // Until they arrive, or if they never do, every club shows as not followed, and
-// onFollowChange() updates the buttons as soon as they land.
+// onFollowChange() updates the buttons as soon as they land. The calendar's Following filter
+// is told how the load went, so it never mistakes "not loaded" for "follows no clubs".
 function loadFollowsQuietly() {
-  withRetry(loadFollows).catch(error => console.error('Could not load followed clubs. Showing every club as not followed.', error));
+  setFollowStatus('loading');
+  withRetry(loadFollows).then(() => setFollowStatus('ready'), error => {
+    console.error('Could not load followed clubs. Showing every club as not followed.', error);
+    setFollowStatus('error');
+  });
 }
 
 // Shows the loading state, retries failed loads with backoff, and falls back to an error
